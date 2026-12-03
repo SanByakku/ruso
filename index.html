@@ -266,8 +266,9 @@
   .lline{flex:1;height:1px;background:var(--line);min-width:6px;max-width:40px}
   @media (max-width:959px){
     .hdr{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -14px 12px;
-      padding:max(10px,env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
-    .hometop{padding-top:max(14px,env(safe-area-inset-top))}
+      padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+    .hometop{padding-top:calc(16px + env(safe-area-inset-top))}
+    body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:50;pointer-events:none}
     #toast{bottom:calc(14px + env(safe-area-inset-bottom))}
     .nav:has(> #blkn, > #nw, > #nx, > #nf, > #ng, > #nn, > #nd, > #simn, > #nr2){
       position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;margin-top:14px}
