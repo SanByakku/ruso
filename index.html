@@ -372,6 +372,29 @@
   .wmodel{border-color:var(--accent)} .wmodel span{display:block;color:var(--dim);font-size:14px;margin-bottom:6px}
   .wiss{margin:6px 0 4px;padding-left:20px} .wiss li{margin:3px 0}
   .verdict.ok b{color:var(--ok)}
+  .rtext{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin-bottom:10px}
+  .rs{margin:0 0 10px;font-size:21px;line-height:1.7} .rs:last-child{margin:0} .rs small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}
+  .tok{all:unset;cursor:pointer;border-radius:6px;padding:0 1px;-webkit-tap-highlight-color:transparent;border-bottom:1px dotted var(--track)}
+  .tok.on{background:color-mix(in srgb,var(--accent) 30%,transparent);border-bottom-color:var(--accent)}
+  .gloss{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--accent);background:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .gloss b{font-size:22px} .gloss .gt{color:var(--dim);font-size:14px;margin-left:6px} .gloss p{margin:2px 0 0;font-size:15px}
+  .dchat{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .bub{max-width:86%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+  .bub p{margin:0;font-size:18px;line-height:1.4} .bub small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+  .bub.them{align-self:flex-start;border-bottom-left-radius:4px} .bub.them .spk{margin-top:6px}
+  .bub.me{align-self:flex-end;border-color:var(--accent);border-bottom-right-radius:4px;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+  .q.dq{text-align:left;margin:4px 0 8px}
+  .opts.hide{visibility:hidden}
+  .flw{text-align:center;min-height:1.2em} .flgone{color:var(--dim)}
+  .es.sm2{font-size:22px;text-align:center}
+  .ordline{min-height:52px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;border:1px dashed var(--track);margin-bottom:10px;align-items:center}
+  .ordline.ok{border:1px solid var(--ok)} .ordline.bad{border:1px solid var(--bad)} .ordline .ph{color:var(--dim)}
+  .nw{white-space:nowrap}
+  .ochips{display:flex;flex-wrap:wrap;gap:8px}
+  .ochip{font:inherit;font-size:19px;color:var(--text);padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+  .ochip.on{border-color:var(--accent)}
+  .score{font-size:44px;font-weight:700;text-align:center;margin:6px 0}
+
   .wtext{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
   .wtext p{margin:0 0 8px;font-size:18px;line-height:1.45} .wtext p:last-child{margin:0}
   .wtext.model small{display:block;color:var(--dim);font-size:13px}
@@ -1876,6 +1899,12 @@ var SECT={
   nivel:{n:"Test de nivel",kind:"nav"},
   sync:{n:"Pasar el progreso",kind:"nav"},
   escribir:{n:"Escribir",kind:"nav"},
+  practicar:{n:"Practicar",kind:"nav"},
+  lecturas:{n:"Lecturas",kind:"nav"},
+  lectura:{n:"Lectura",kind:"nav"},
+  dialogos:{n:"Diálogos",kind:"nav"},
+  dialogo:{n:"Diálogo",kind:"nav"},
+  mq:{n:"Practicar",kind:"nav"},
   escritura:{n:"Escribir",kind:"nav"},
   unidad:{n:"Unidad",kind:"nav"},
   consultar:{n:"Consultar",kind:"nav"},
@@ -2010,6 +2039,11 @@ function mergeRec(a,b){
   }
   var sw=(r.seenW||[]).concat(b.seenW||[]); r.seenW=sw.filter(function(x,i){ return sw.indexOf(x)===i; }).slice(-60);
   if((b.last||"")>(r.last||"")){ r.last=b.last; r.streak=b.streak; }
+  r.fsrs=r.fsrs||{}; Object.keys(b.fsrs||{}).forEach(function(w){
+    var x=r.fsrs[w], y=b.fsrs[w];
+    if(!x || (y.l||0)>(x.l||0) || ((y.l||0)===(x.l||0) && (y.b||0)>(x.b||0))) r.fsrs[w]=y; });
+  ["reads","dialogs"].forEach(function(k){ r[k]=r[k]||{}; Object.keys(b[k]||{}).forEach(function(id){ var x=r[k][id], y=b[k][id]; if(!x || (y.sc||0)>(x.sc||0)) r[k][id]=y; }); });
+  if(b.flashMs && (!r.flashMs || b.flashMs<r.flashMs)) r.flashMs=b.flashMs;
   r.writings=r.writings||{}; Object.keys(b.writings||{}).forEach(function(k){ if(!r.writings[k]) r.writings[k]=b.writings[k]; });
   return r;
 }
@@ -2203,12 +2237,468 @@ function wrFinish(){
   if(lines.length){ (REC.writings=REC.writings||{})[task.id]={date:new Date().toLocaleDateString("es-ES"), lines:lines}; markActive(); recSave(); }
 }
 
+/* ================= PRACTICAR: DATOS ================= */
+/* Lecturas: frases con traducción, glosario de cada forma que aparece (sin acento, ё→е) y preguntas */
+var READS=[
+ {id:"anna", n:"Меня зовут Анна", d:"Una chica se presenta", lv:"A1", s:[
+  ["Приве́т! Меня́ зову́т А́нна.","¡Hola! Me llamo Anna."],
+  ["Мне два́дцать пять лет.","Tengo veinticinco años."],
+  ["Я живу́ в Москве́. Я рабо́таю в магази́не.","Vivo en Moscú. Trabajo en una tienda."],
+  ["У меня́ есть брат. Его́ зову́т Ива́н. Он студе́нт.","Tengo un hermano. Se llama Iván. Es estudiante."],
+  ["Ве́чером мы гуля́ем в па́рке.","Por la tarde paseamos por el parque."]],
+  g:"привет=hola|меня=a mí (меня зовут = me llamo)|зовут=llaman (de звать)|анна=Anna (nombre)|мне=a mí (мне 25 лет = tengo 25 años)|двадцать=veinte|пять=cinco|лет=años (tras 5 o más)|я=yo|живу=vivo (de жить)|в=en|москве=Moscú (Москва, tras в)|работаю=trabajo (de работать)|магазине=tienda (магазин, tras в)|у=junto a (у меня есть = tengo)|есть=hay|брат=hermano|его=a él (его зовут = se llama)|иван=Iván (nombre)|он=él|студент=estudiante|вечером=por la tarde|мы=nosotros|гуляем=paseamos (de гулять)|парке=parque (парк, tras в)",
+  q:[["¿Cuántos años tiene Anna?","25","20","5"],["¿Dónde trabaja?","En una tienda","En un parque","En una universidad"],["¿Quién es Iván?","Su hermano","Su padre","Su amigo"],["¿Qué hacen por la tarde?","Pasean por el parque","Trabajan","Estudian"]]},
+ {id:"semya", n:"Моя семья", d:"Una familia y su casa", lv:"A1", s:[
+  ["Э́то моя́ семья́.","Esta es mi familia."],
+  ["Мой па́па — врач, он рабо́тает в больни́це.","Mi padre es médico, trabaja en el hospital."],
+  ["Моя́ ма́ма — учи́тель. Она́ рабо́тает в шко́ле.","Mi madre es profesora. Trabaja en una escuela."],
+  ["У меня́ есть сестра́. Её зову́т О́льга. Она́ ещё ма́ленькая.","Tengo una hermana. Se llama Olga. Todavía es pequeña."],
+  ["Мы живём в большо́м до́ме. У нас есть ко́шка.","Vivimos en una casa grande. Tenemos una gata."]],
+  g:"это=esto, es|моя=mi (femenino)|семья=familia|мой=mi (masculino)|папа=papá|врач=médico|он=él|работает=trabaja (de работать)|в=en|больнице=hospital (больница, tras в)|мама=mamá|учитель=profesor, profesora|она=ella|школе=escuela (школа, tras в)|у=junto a (у меня есть = tengo)|меня=a mí|есть=hay|сестра=hermana|ее=a ella (её зовут = se llama)|зовут=llaman (de звать)|ольга=Olga (nombre)|еще=todavía|маленькая=pequeña (de маленький)|мы=nosotros|живем=vivimos (de жить)|большом=grande (большой, tras в)|доме=casa (дом, tras в)|нас=nosotros (у нас есть = tenemos)|кошка=gata",
+  q:[["¿Qué es el padre?","Médico","Profesor","Estudiante"],["¿Dónde trabaja la madre?","En una escuela","En un hospital","En una tienda"],["¿Cómo es Olga?","Todavía es pequeña","Es mayor","Es estudiante"],["¿Qué animal tienen?","Una gata","Un perro","Ninguno"]]},
+ {id:"den", n:"Мой день", d:"Un día normal, de la mañana a la noche", lv:"A1", s:[
+  ["Я встаю́ в семь часо́в.","Me levanto a las siete."],
+  ["У́тром я пью ко́фе и ем хлеб.","Por la mañana bebo café y como pan."],
+  ["Пото́м я е́ду на рабо́ту на авто́бусе.","Después voy al trabajo en autobús."],
+  ["Я рабо́таю до пяти́. По́сле рабо́ты я хожу́ в спортза́л.","Trabajo hasta las cinco. Después del trabajo voy al gimnasio."],
+  ["Ве́чером я у́жинаю до́ма и смотрю́ телеви́зор.","Por la tarde ceno en casa y veo la tele."],
+  ["Я ложу́сь спать в оди́ннадцать.","Me acuesto a las once."]],
+  g:"я=yo|встаю=me levanto (de вставать)|в=a (la hora); a, en|семь=siete|часов=horas (tras 5 o más)|утром=por la mañana|пью=bebo (de пить)|кофе=café|и=y|ем=como (de есть)|хлеб=pan|потом=después|еду=voy en vehículo (de ехать)|на=a (на работу = al trabajo); en (на автобусе = en autobús)|работу=trabajo (работа, tras на: adónde)|автобусе=autobús (на автобусе = en autobús)|работаю=trabajo (de работать)|до=hasta|пяти=cinco (пять, tras до)|после=después de|работы=trabajo (работа, tras после)|хожу=voy a pie (de ходить)|спортзал=gimnasio|вечером=por la tarde|ужинаю=ceno (de ужинать)|дома=en casa|смотрю=veo (de смотреть)|телевизор=televisión|ложусь=me acuesto (de ложиться)|спать=dormir|одиннадцать=once",
+  q:[["¿A qué hora se levanta?","A las siete","A las cinco","A las once"],["¿Cómo va al trabajo?","En autobús","A pie","En coche"],["¿Qué hace después del trabajo?","Va al gimnasio","Cena fuera","Estudia"],["¿Qué desayuna?","Café y pan","Té y fruta","Nada"]]},
+ {id:"kafe", n:"В кафе", d:"Dos amigos en una cafetería", lv:"A1", s:[
+  ["Сего́дня суббо́та. Мари́я и её друг Па́вел в кафе́.","Hoy es sábado. María y su amigo Pável están en una cafetería."],
+  ["Мари́я хо́чет чай и торт.","María quiere té y tarta."],
+  ["Па́вел не лю́бит сла́дкое. Он хо́чет ко́фе и бутербро́д.","A Pável no le gusta el dulce. Quiere café y un bocadillo."],
+  ["Всё сто́ит пятьсо́т рубле́й. Э́то недо́рого.","Todo cuesta quinientos rublos. No es caro."],
+  ["Пото́м они́ иду́т в кино́.","Después van al cine."]],
+  g:"сегодня=hoy|суббота=sábado|мария=María (nombre)|и=y|ее=su (de ella)|друг=amigo|павел=Pável (nombre)|в=en; a (в кино = al cine)|кафе=cafetería|хочет=quiere (de хотеть)|чай=té|торт=tarta|не=no|любит=le gusta (de любить)|сладкое=el dulce, lo dulce|он=él|кофе=café|бутерброд=bocadillo|все=todo|стоит=cuesta (de стоить)|пятьсот=quinientos|рублей=rublos (tras 5 o más)|это=esto, es|недорого=no es caro|потом=después|они=ellos|идут=van a pie (de идти)|кино=cine",
+  q:[["¿Qué día es?","Sábado","Domingo","Lunes"],["¿Qué pide María?","Té y tarta","Café y bocadillo","Agua"],["¿Por qué Pável no pide tarta?","No le gusta el dulce","No tiene dinero","No tiene hambre"],["¿Adónde van después?","Al cine","A casa","Al parque"]]},
+ {id:"obyav", n:"Объявление", d:"Un anuncio, como los del examen", lv:"A1", s:[
+  ["Внима́ние!","¡Atención!"],
+  ["В суббо́ту, пятна́дцатого ма́я, в библиоте́ке бу́дет ве́чер ру́сской му́зыки.","El sábado 15 de mayo habrá en la biblioteca una velada de música rusa."],
+  ["Нача́ло в шесть часо́в ве́чера.","Empieza a las seis de la tarde."],
+  ["Вход беспла́тный.","La entrada es gratis."]],
+  g:"внимание=atención|в=el (в субботу = el sábado); en; a (la hora)|субботу=sábado (суббота, tras в: cuándo)|пятнадцатого=el día quince|мая=de mayo (май)|библиотеке=biblioteca (библиотека, tras в)|будет=habrá (de быть)|вечер=velada; tarde|русской=rusa (de русский)|музыки=música (музыка: «de música»)|начало=comienzo|шесть=seis|часов=horas (tras 5 o más)|вечера=de la tarde|вход=entrada|бесплатный=gratis",
+  q:[["¿Qué habrá en la biblioteca?","Una velada de música rusa","Una clase de ruso","Una venta de libros"],["¿Cuándo?","El sábado 15 de mayo","El domingo 5 de mayo","El sábado 15 de marzo"],["¿A qué hora empieza?","A las seis de la tarde","A las cuatro","A las seis de la mañana"],["¿Cuánto cuesta entrar?","Nada","500 rublos","15 rublos"]]},
+ {id:"sms", n:"Сообщение", d:"Un mensaje desde la tienda", lv:"A1", s:[
+  ["Ма́ша, приве́т! Я сейча́с в магази́не.","¡Hola, Masha! Ahora estoy en la tienda."],
+  ["Что купи́ть на у́жин?","¿Qué compro para la cena?"],
+  ["У нас нет молока́ и хле́ба.","No tenemos leche ni pan."],
+  ["Мо́жет быть, ры́бу?","¿Quizá pescado?"],
+  ["Позвони́ мне, пожа́луйста. Ди́ма.","Llámame, por favor. Dima."]],
+  g:"маша=Masha (nombre)|привет=hola|я=yo|сейчас=ahora|в=en|магазине=tienda (магазин, tras в)|что=qué|купить=comprar|на=para|ужин=cena|у=junto a (у нас = tenemos)|нас=nosotros|нет=no hay|молока=leche (молоко, tras нет)|и=y|хлеба=pan (хлеб, tras нет)|может=puede (может быть = quizá)|быть=ser|рыбу=pescado (рыба, lo que compras)|позвони=llama (de звонить, orden)|мне=a mí|пожалуйста=por favor|дима=Dima (nombre)",
+  q:[["¿Dónde está Dima?","En la tienda","En casa","En el trabajo"],["¿Qué falta en casa?","Leche y pan","Pescado","Café"],["¿Qué propone comprar?","Pescado","Carne","Tarta"],["¿Qué le pide a Masha?","Que le llame","Que vaya a la tienda","Que cocine"]]},
+ {id:"gorod", n:"Мой город", d:"Valencia contada en ruso", lv:"A1–A2", s:[
+  ["Я живу́ в Вале́нсии.","Vivo en Valencia."],
+  ["Э́то большо́й и краси́вый го́род на мо́ре.","Es una ciudad grande y bonita junto al mar."],
+  ["Здесь всегда́ тепло́, да́же зимо́й.","Aquí siempre hace buen tiempo, incluso en invierno."],
+  ["В це́нтре есть ста́рые у́лицы, музе́и и рестора́ны.","En el centro hay calles antiguas, museos y restaurantes."],
+  ["Я люблю́ гуля́ть по на́бережной. Ле́том здесь мно́го тури́стов.","Me gusta pasear por el paseo marítimo. En verano aquí hay muchos turistas."]],
+  g:"я=yo|живу=vivo (de жить)|в=en|валенсии=Valencia (tras в)|это=esto, es|большой=grande|и=y|красивый=bonito|город=ciudad|на=junto a, en|море=mar (tras на)|здесь=aquí|всегда=siempre|тепло=hace buen tiempo, templado|даже=incluso|зимой=en invierno|центре=centro (центр, tras в)|есть=hay|старые=antiguas, viejas (de старый)|улицы=calles (улица)|музеи=museos (музей)|рестораны=restaurantes|люблю=me gusta (de любить)|гулять=pasear|по=por|набережной=paseo marítimo (набережная, tras по)|летом=en verano|много=mucho, muchos|туристов=turistas (tras много)",
+  q:[["¿Cómo es Valencia?","Grande y bonita, junto al mar","Pequeña y fría","En la montaña"],["¿Qué tiempo hace en invierno?","Templado","Mucho frío","Nieva"],["¿Qué le gusta hacer?","Pasear por el paseo marítimo","Ir a museos","Nadar"],["¿Cuándo hay muchos turistas?","En verano","En invierno","Nunca"]]},
+ {id:"vchera", n:"Вчера", d:"Un domingo, en pasado", lv:"A2", s:[
+  ["Вчера́ бы́ло воскресе́нье.","Ayer era domingo."],
+  ["Я до́лго спал, а пото́м позвони́л дру́гу.","Dormí mucho y luego llamé a un amigo."],
+  ["Мы встре́тились в це́нтре и пообе́дали в рестора́не.","Quedamos en el centro y comimos en un restaurante."],
+  ["Пого́да была́ плоха́я: шёл дождь. Поэ́тому мы пошли́ в музе́й.","Hacía mal tiempo: llovía. Por eso fuimos a un museo."],
+  ["Ве́чером я чита́л кни́гу и ра́но лёг спать.","Por la tarde leí un libro y me acosté temprano."]],
+  g:"вчера=ayer|было=era (de быть, pasado)|воскресенье=domingo|я=yo|долго=mucho tiempo|спал=dormí (de спать, pasado)|а=y, en cambio|потом=después|позвонил=llamé (de позвонить, pasado)|другу=a un amigo (друг)|мы=nosotros|встретились=nos encontramos, quedamos (de встретиться)|в=en; a (в музей = al museo)|центре=centro (центр, tras в)|и=y|пообедали=comimos (de пообедать)|ресторане=restaurante (tras в)|погода=el tiempo (clima)|была=era (de быть, femenino)|плохая=mala (de плохой)|шел=caía (шёл дождь = llovía)|дождь=lluvia|поэтому=por eso|пошли=fuimos (de пойти)|музей=museo|вечером=por la tarde|читал=leí (de читать, pasado)|книгу=libro (книга, lo que lees)|рано=temprano|лег=me acosté (de лечь)|спать=dormir",
+  q:[["¿Qué día era ayer?","Domingo","Sábado","Lunes"],["¿Dónde comieron?","En un restaurante","En casa","En el museo"],["¿Por qué fueron al museo?","Porque llovía","Porque era gratis","Porque hacía calor"],["¿Qué hizo por la tarde?","Leyó un libro","Vio la tele","Paseó"]]}
+];
+/* Diálogos: [quién, ruso, español] para la otra persona; para ti, opciones [ruso, español, correcta, explicación] */
+var DIALS=[
+ {id:"kafe", n:"En la cafetería", d:"Pide un café y paga", t:[
+  ["Здра́вствуйте! Что вы хоти́те?","¡Hola! ¿Qué desea?"],
+  [["Ко́фе, пожа́луйста.","Un café, por favor.",1,""],["Меня́ зову́т ко́фе.","«Me llamo café».",0,"Меня зовут es para decir tu nombre."],["Я из ко́фе.","«Soy de café».",0,"Я из… es para decir de dónde eres."]],
+  ["С молоко́м?","¿Con leche?"],
+  [["Нет, без молока́.","No, sin leche.",1,""],["Нет, с молоко́.","—",0,"с pide la forma -ом: с молоком. Y para decir que no, без молока."],["Нет, молоко́м.","—",0,"Falta la preposición: без молока (sin leche)."]],
+  ["Что́-нибудь ещё?","¿Algo más?"],
+  [["Нет, спаси́бо. Ско́лько с меня́?","No, gracias. ¿Cuánto le debo?",1,""],["Нет, спаси́бо. Где с меня́?","—",0,"где es «dónde». Para pagar: Сколько с меня?"],["Нет, пожа́луйста. Когда́?","—",0,"Aquí toca спасибо (gracias), no пожалуйста."]],
+  ["Две́сти рубле́й.","Doscientos rublos."],
+  [["Вот, пожа́луйста.","Aquí tiene.",1,""],["До свида́ния, две́сти.","—",0,"Primero se paga: Вот, пожалуйста (aquí tiene)."],["Приве́т!","—",0,"Привет es un saludo informal, no sirve al pagar."]],
+  ["Спаси́бо! Хоро́шего дня!","¡Gracias! ¡Que tenga un buen día!"]]},
+ {id:"bilet", n:"Comprar un billete", d:"En la taquilla de la estación", t:[
+  ["Здра́вствуйте. Слу́шаю вас.","Hola. Dígame."],
+  [["Оди́н биле́т до Москвы́, пожа́луйста.","Un billete a Moscú, por favor.",1,""],["Оди́н биле́т в Москва́, пожа́луйста.","—",0,"Para un billete se dice до + la ciudad cambiada: до Москвы."],["Я биле́т Москва́.","—",0,"Le falta el verbo y la preposición: Один билет до Москвы."]],
+  ["На како́е число́?","¿Para qué día?"],
+  [["На за́втра.","Para mañana.",1,""],["В за́втра.","—",0,"Para la fecha de un billete se usa на: на завтра."],["За́втра есть.","—",0,"«Mañana hay» no responde. Se dice На завтра."]],
+  ["Есть по́езд в во́семь утра́ и в два часа́ дня.","Hay un tren a las ocho de la mañana y otro a las dos de la tarde."],
+  [["В два часа́, пожа́луйста.","A las dos, por favor.",1,""],["В два часо́в, пожа́луйста.","—",0,"Tras 2, 3 y 4 va часа; часов es tras 5 o más."],["В во́семь часа́, пожа́луйста.","—",0,"Tras 8 va часов: в восемь часов."]],
+  ["Ваш па́спорт, пожа́луйста.","Su pasaporte, por favor."],
+  [["Вот он.","Aquí está.",1,""],["Вот она́.","—",0,"паспорт es masculino: вот он."],["Вот оно́.","—",0,"паспорт es masculino: вот он."]],
+  ["Вот ваш биле́т. Ваго́н пять.","Aquí tiene su billete. Vagón cinco."]]},
+ {id:"doroga", n:"Preguntar el camino", d:"Buscas el metro", t:[
+  ["Вы что́-то и́щете?","¿Busca algo?"],
+  [["Да. Скажи́те, пожа́луйста, где метро́?","Sí. Dígame, por favor, ¿dónde está el metro?",1,""],["Да. Скажи́те, пожа́луйста, куда́ метро́?","—",0,"куда es «adónde» (con movimiento). Para situar algo: где."],["Да. Как метро́?","—",0,"как es «cómo». Para preguntar el sitio: где."]],
+  ["Иди́те пря́мо, пото́м напра́во.","Siga recto y luego a la derecha."],
+  [["Э́то далеко́?","¿Está lejos?",1,""],["Э́то до́рого?","«¿Es caro?»",0,"до́рого es «caro». Lejos es далеко́."],["Э́то вку́сно?","«¿Está rico?»",0,"вкусно es para la comida. Lejos es далеко."]],
+  ["Нет, бли́зко. Пять мину́т пешко́м.","No, cerca. Cinco minutos andando."],
+  [["Большо́е спаси́бо!","¡Muchas gracias!",1,""],["Большо́й спаси́бо!","—",0,"спасибо es neutro: большое спасибо."],["Пожа́луйста!","—",0,"Пожалуйста aquí sería «de nada»; toca dar las gracias."]],
+  ["Не́ за что!","¡De nada!"]]},
+ {id:"vrach", n:"En el médico", d:"Explica qué te pasa", t:[
+  ["Здра́вствуйте. Что у вас боли́т?","Hola. ¿Qué le duele?"],
+  [["У меня́ боли́т голова́.","Me duele la cabeza.",1,""],["Я боли́т голова́.","—",0,"El dolor se dice con у меня: у меня болит голова."],["У меня́ боле́ю голова́.","—",0,"болит concuerda con голова (ella): у меня болит голова."]],
+  ["Давно́?","¿Desde hace mucho?"],
+  [["Два дня.","Dos días.",1,""],["Два дней.","—",0,"Tras 2, 3 y 4 va дня; дней es tras 5 o más."],["Два день.","—",0,"Tras 2 la palabra cambia: два дня."]],
+  ["У вас есть температу́ра?","¿Tiene fiebre?"],
+  [["Да, три́дцать во́семь.","Sí, treinta y ocho.",1,""],["Да, я температу́ра.","—",0,"«Yo soy fiebre». Basta con dar la cifra: тридцать восемь."],["Да, есть я.","—",0,"El orden no tiene sentido. Responde con la cifra."]],
+  ["Вот реце́пт. Принима́йте лека́рство три ра́за в день.","Aquí tiene la receta. Tome la medicina tres veces al día."],
+  [["Спаси́бо, до́ктор. До свида́ния!","Gracias, doctor. ¡Adiós!",1,""],["Спаси́бо, до́ктор. Приве́т!","—",0,"Привет es para saludar, y además informal."],["Пока́, до́ктор!","—",0,"Пока es informal: con el médico, до свидания."]],
+  ["Выздора́вливайте!","¡Que se mejore!"]]},
+ {id:"znak", n:"Conocer a alguien", d:"Preséntate y habla de ti", t:[
+  ["Приве́т! Как тебя́ зову́т?","¡Hola! ¿Cómo te llamas?"],
+  [["Меня́ зову́т Дие́го. А тебя́?","Me llamo Diego. ¿Y tú?",1,""],["Я зову́т Дие́го.","—",0,"Se dice меня зовут, «a mí me llaman»."],["Моё и́мя зову́т Дие́го.","—",0,"O меня зовут Диего, o моё имя Диего; las dos juntas no."]],
+  ["Я Ка́тя. Ты отку́да?","Soy Katia. ¿De dónde eres?"],
+  [["Я из Испа́нии.","Soy de España.",1,""],["Я из Испа́ния.","—",0,"из cambia la palabra: Испания → из Испании."],["Я в Испа́нию.","—",0,"«Voy a España». De dónde eres: Я из Испании."]],
+  ["Ты хорошо́ говори́шь по-ру́сски!","¡Hablas bien ruso!"],
+  [["Спаси́бо, я учу́ ру́сский язы́к.","Gracias, estudio ruso.",1,""],["Спаси́бо, я учу́ по-ру́сский.","—",0,"Con учить va el nombre: русский язык."],["Спаси́бо, я говорю́ ру́сский язы́к.","—",0,"Con говорить va по-русски, no русский язык."]],
+  ["О́чень прия́тно!","¡Encantada!"],
+  [["Мне то́же.","Igualmente.",1,""],["Я то́же прия́тно.","—",0,"Se dice мне тоже, «a mí también»."],["Ты то́же.","—",0,"Se responde мне тоже (igualmente)."]],
+  ["Пока́, Дие́го!","¡Adiós, Diego!"]]},
+ {id:"otel", n:"En el hotel", d:"Llegas con reserva", t:[
+  ["До́брый ве́чер! Чем могу́ помо́чь?","¡Buenas tardes! ¿En qué puedo ayudarle?"],
+  [["У меня́ есть бронь. Моя́ фами́лия Гарси́я.","Tengo una reserva. Mi apellido es García.",1,""],["Я есть бронь.","—",0,"«Tengo» es у меня есть, no я есть."],["У меня́ бронь фами́лия.","—",0,"Faltan palabras: Моя фамилия Гарсия."]],
+  ["Да, вот она́. Ваш но́мер два́дцать три, на второ́м этаже́.","Sí, aquí está. Su habitación es la 23, en el segundo piso."],
+  [["Во ско́лько за́втрак?","¿A qué hora es el desayuno?",1,""],["Ско́лько за́втрак?","—",0,"Sin во es «¿cuánto desayuno?». La hora: во сколько."],["Где за́втрак во ско́лько?","—",0,"Mezcla dos preguntas. Pregunta la hora: Во сколько завтрак?"]],
+  ["С семи́ до десяти́.","De siete a diez."],
+  [["А где лифт?","¿Y dónde está el ascensor?",1,""],["А куда́ лифт?","—",0,"куда es «adónde». Para situar: где."],["А что лифт?","—",0,"что es «qué». Para situar: где."]],
+  ["Напра́во. Вот ваш ключ. Хоро́шего о́тдыха!","A la derecha. Aquí tiene su llave. ¡Que disfrute!"]]},
+ {id:"odezhda", n:"Comprar ropa", d:"Buscas una chaqueta", t:[
+  ["Вам помо́чь?","¿Le ayudo?"],
+  [["Да, я ищу́ ку́ртку.","Sí, busco una chaqueta.",1,""],["Да, я ищу́ ку́ртка.","—",0,"Lo que buscas cambia: куртка → куртку."],["Да, я ищу́ ку́ртке.","—",0,"Lo que buscas va con -у: куртку."]],
+  ["Како́й у вас разме́р?","¿Qué talla tiene?"],
+  [["Пятьдеся́т второ́й.","La cincuenta y dos.",1,""],["Пятьдеся́т втора́я.","—",0,"размер es masculino: второй."],["Пятьдеся́т два разме́ров.","—",0,"Se dice solo el número: пятьдесят второй."]],
+  ["Вот, пожа́луйста: чёрная и си́няя.","Aquí tiene: la negra y la azul."],
+  [["Мо́жно приме́рить?","¿Puedo probármela?",1,""],["Мо́жно купи́ть приме́рить?","—",0,"Sobra купить: можно примерить."],["Где мо́жно?","—",0,"Falta qué quieres hacer: можно примерить?"]],
+  ["Коне́чно. Приме́рочная там.","Claro. El probador está allí."],
+  [["Ско́лько она́ сто́ит?","¿Cuánto cuesta?",1,""],["Ско́лько он сто́ит?","—",0,"куртка es femenino: она."],["Ско́лько они́ сто́ят?","—",0,"Es una chaqueta: она стоит."]],
+  ["Пять ты́сяч рубле́й.","Cinco mil rublos."]]},
+ {id:"zvonok", n:"Quedar por teléfono", d:"Invita a un amigo al cine", t:[
+  ["Алло́!","¿Diga?"],
+  [["Приве́т, Са́ша! Э́то Дие́го.","¡Hola, Sasha! Soy Diego.",1,""],["Приве́т, Са́ша! Я Дие́го зову́т.","—",0,"Al teléfono se dice Это Диего (soy Diego)."],["Приве́т, Са́ша! Ты Дие́го.","—",0,"«Tú eres Diego». Se dice Это Диего."]],
+  ["Приве́т! Как дела́?","¡Hola! ¿Qué tal?"],
+  [["Хорошо́, спаси́бо. Что ты де́лаешь в суббо́ту?","Bien, gracias. ¿Qué haces el sábado?",1,""],["Хорошо́, спаси́бо. Что ты де́лаешь в суббо́та?","—",0,"El día de la semana cambia tras в: в субботу."],["Хорошо́, спаси́бо. Что ты де́лаешь в суббо́те?","—",0,"Para decir cuándo: в субботу, con -у."]],
+  ["Пока́ не зна́ю. А что?","Todavía no lo sé. ¿Por qué?"],
+  [["Дава́й пойдём в кино́!","¡Vamos al cine!",1,""],["Дава́й пойдём в кино́м!","—",0,"кино no cambia nunca: в кино."],["Дава́й пойдём на кино́!","—",0,"Al cine se va con в: в кино."]],
+  ["Отли́чно! Во ско́лько?","¡Genial! ¿A qué hora?"],
+  [["В семь часо́в.","A las siete.",1,""],["В семь часа́.","—",0,"Tras 7 va часов; часа es tras 2, 3 y 4."],["Семь в часо́в.","—",0,"El orden es в семь часов."]],
+  ["Договори́лись! До суббо́ты!","¡Hecho! ¡Hasta el sábado!"]]}
+];
+
+/* Lectura en español de una palabra rusa a partir de su acento, con las reglas reales de pronunciación */
+var TR_VOW="аеёиоуыэюя", TR_ACC="́";
+var TR_VOICED={"б":"п","в":"ф","г":"к","д":"т","ж":"ш","з":"с"};
+var TR_VOICELESS={"п":"б","ф":"в","к":"г","т":"д","ш":"ж","с":"з"};
+var TR_SORDAS="пфктшсхцчщ", TR_SONORAS_OBS="бгджз";
+var TR_C={"б":"b","в":"v","г":"g","д":"d","ж":"zh","з":"z","й":"i","к":"k","л":"l","м":"m","н":"n","п":"p",
+ "р":"r","с":"s","т":"t","ф":"f","х":"j","ц":"ts","ч":"ch","ш":"sh","щ":"shch"};
+var TR_ACCV={"a":"á","e":"é","i":"í","o":"ó","u":"ú","y":"ý"};
+function trWord(word){
+  var w=word.toLowerCase(), letters=[], stress=-1;
+  for(var i=0;i<w.length;i++){
+    if(w[i]===TR_ACC){ stress=letters.length-1; continue; }
+    letters.push(w[i]);
+  }
+  if(stress<0) for(var k=0;k<letters.length;k++) if(letters[k]==="ё"){ stress=k; break; }
+  var nv=letters.filter(function(c){return TR_VOW.indexOf(c)>=0;}).length;
+  if(stress<0 && nv===1) for(var k2=0;k2<letters.length;k2++) if(TR_VOW.indexOf(letters[k2])>=0){ stress=k2; break; }
+  /* asimilación de sonoridad, de derecha a izquierda */
+  var ph=letters.slice();
+  for(var j=ph.length-1;j>=0;j--){
+    var c=ph[j], nxt=null;
+    for(var t=j+1;t<ph.length;t++){ if(ph[t]!=="ь"&&ph[t]!=="ъ"){ nxt=ph[t]; break; } }
+    if(TR_VOICED[c] && (nxt===null || TR_SORDAS.indexOf(nxt)>=0)) ph[j]=TR_VOICED[c];
+    else if(TR_VOICELESS[c] && nxt && TR_SONORAS_OBS.indexOf(nxt)>=0) ph[j]=TR_VOICELESS[c];
+  }
+  var out="", hard="жшц";
+  for(var p=0;p<ph.length;p++){
+    var ch=ph[p], prev=p?letters[p-1]:null, st=(p===stress);
+    var afterCons = prev && TR_VOW.indexOf(prev)<0 && prev!=="ь" && prev!=="ъ";
+    var pre = p<stress, mark=(st && nv>1);
+    var v=null;
+    if(ch==="а") v="a";
+    else if(ch==="о") v= st?"o":"a";
+    else if(ch==="у") v="u";
+    else if(ch==="ы") v="y";
+    else if(ch==="э") v="e";
+    else if(ch==="и") v="i";
+    else if(ch==="е"){
+      if(st) v= (afterCons&&hard.indexOf(prev)>=0)?"e":"ye";
+      else if(afterCons) v="i";
+      else v= (p===ph.length-1) ? "ye" : "yi";
+    }
+    else if(ch==="ё"){ v= (afterCons&&"жшчщ".indexOf(prev)>=0)?"o":"yo"; }
+    else if(ch==="я"){ if(st||!pre) v= afterCons?"ya":"ya"; else v= afterCons?"i":"yi"; }
+    else if(ch==="ю"){ v="yu"; }
+    if(v!==null){
+      if(mark){ var last=v.slice(-1); v=v.slice(0,-1)+(TR_ACCV[last]||last); }
+      out+=v; continue;
+    }
+    if(ch==="ь"){ out+= (prev && "жшчщ".indexOf(prev)>=0) ? "" : "'"; continue; }
+    if(ch==="ъ") continue;
+    if(ch==="й"){
+      if(prev==="ы" && p===ph.length-1) continue;
+      out+= (prev==="и") ? "y" : "i"; continue;
+    }
+    out+= TR_C[ch]!=null?TR_C[ch]:ch;
+  }
+  return out;
+}
+
+
+/* ================= PRACTICAR: LÓGICA ================= */
+function tkNorm(s){ return bare(String(s)).toLowerCase().replace(/ё/g,"е"); }
+var GLOSS_C={};
+function readGloss(k){
+  if(GLOSS_C[k]) return GLOSS_C[k];
+  var o={}; READS[k].g.split("|").forEach(function(p){ var i=p.indexOf("="); o[tkNorm(p.slice(0,i))]=p.slice(i+1); });
+  return GLOSS_C[k]=o;
+}
+function readTokens(s){ return s.match(/[А-Яа-яЁё́]+(?:-[А-Яа-яЁё́]+)?/g)||[]; }
+/* ---------- un mini-test común: preguntas de opción, ordenar palabras y lectura rápida ---------- */
+function mqStart(o){ S.mq=Object.assign({i:0, ans:[], res:[], view:"run"}, o); go("mq"); mqAuto(); }
+function mqAuto(){ var m=S.mq, q=m&&m.view==="run"&&m.qs[m.i]; if(q && q.auto && m.ans[m.i]==null) speak(q.auto,0.8); if(q && q.flash) mqFlashArm(); }
+var MQ_T=null, MQ_T0=0;
+function mqFlashArm(){
+  clearTimeout(MQ_T);
+  var m=S.mq, q=m.qs[m.i]; q.shown=false; MQ_T0=Date.now();
+  MQ_T=setTimeout(function(){
+    if(S.mode!=="mq" || S.mq!==m || m.qs[m.i]!==q) return;
+    q.shown=true; var w=document.getElementById("flw"), o=document.getElementById("flo");
+    if(w) w.innerHTML='<span class="flgone">?</span>'; if(o) o.classList.remove("hide");
+  }, q.flash);
+}
+function viewMQ(){
+  var m=S.mq; if(!m){ S.mode="home"; return viewHome(); }
+  if(m.view==="end") return mqEndView();
+  var q=m.qs[m.i], done=m.ans[m.i]!=null;
+  var head='<div class="meta"><span>'+esc(m.title)+'</span><span>'+(m.i+1)+' / '+m.qs.length+'</span></div>'
+    + '<div class="dbar"><div style="width:'+Math.round((m.i+(done?1:0))/m.qs.length*100)+'%"></div></div>';
+  var big=q.big||'';
+  if(q.word) big='<div class="wordcard flw" id="flw" lang="ru">'+(done||!q.shown?esc(q.word):'<span class="flgone">?</span>')+'</div>';
+  var card='<div class="card"><p class="q">'+esc(q.ask)+'</p>'+big
+    + (q.auto?'<div class="spkrow" style="justify-content:center">'+spkBtn(q.auto,"Oír",0.8)+spkBtn(q.auto,"Despacio",0.5)+'</div>':'')+'</div>';
+  var body;
+  if(q.order){
+    var picked=q.picked||[];
+    body='<div class="ordline'+(done?(m.res[m.i]?' ok':' bad'):'')+'">'+(picked.length?picked.map(function(ix){ return '<button class="ochip on" data-och="'+ix+'"'+(done?' disabled':'')+'>'+esc(q.order[ix])+'</button>'; }).join(""):'<span class="ph">toca las palabras en orden</span>')+'</div>'
+      + '<div class="chips">'+q.order.map(function(t,ix){ return picked.indexOf(ix)>=0?'':'<button class="ochip" data-oc="'+ix+'"'+(done?' disabled':'')+'>'+esc(t)+'</button>'; }).join("")+'</div>'
+      + (done?'':'<div class="nav"><button id="mqchk" class="pri"'+(picked.length===q.order.length?'':' disabled')+'>Comprobar</button><button id="mqclr">Borrar</button></div>');
+  } else {
+    body='<div class="opts'+(q.flash&&!done&&!q.shown?' hide':'')+'" id="flo">'+q.opts.map(function(o){
+      var cls=q.ocls||"";
+      if(done){ if(o===q.ok) cls+=" ok"; else if(o===m.ans[m.i]) cls+=" bad"; }
+      return '<button data-mq="'+escA(o)+'"'+(cls.trim()?' class="'+cls.trim()+'"':'')+(done?' disabled':'')+'>'+esc(o)+'</button>'; }).join("")+'</div>';
+  }
+  var fb = done ? '<div class="verdict'+(m.res[m.i]?' ok':'')+'">'+(m.res[m.i]?'<b>Correcto.</b> ':'<b>No.</b> ')+(q.after||'')+'</div>'
+    + (q.sayAfter?'<div class="spkrow">'+spkBtn(q.sayAfter,"Oír",0.8,"sm")+'</div>':'')
+    + '<div class="nav"><button id="mqn" class="pri">'+(m.i+1<m.qs.length?'Siguiente':'Terminar')+'</button></div>' : '';
+  return head+card+body+fb;
+}
+function mqAnswer(given){
+  var m=S.mq, q=m.qs[m.i]; if(m.ans[m.i]!=null) return;
+  var ok = q.order ? tkNorm(given).replace(/[^а-яе ]/g,"").replace(/\s+/g," ").trim()===tkNorm(q.ok).replace(/[^а-яе ]/g,"").replace(/\s+/g," ").trim() : given===q.ok;
+  m.ans[m.i]=given; m.res[m.i]=ok; clearTimeout(MQ_T); q.shown=true;
+  if(q.onRes) q.onRes(ok);
+}
+function mqNext(){
+  var m=S.mq;
+  if(m.i+1>=m.qs.length){ m.view="end"; if(!m.counted){ m.counted=true; markActive(); if(m.daily!=null){ planToday().done[m.daily]=true; } if(m.onEnd) m.onEnd(m.res.filter(Boolean).length); recSave(); } return; }
+  m.i++;
+}
+function mqEndView(){
+  var m=S.mq, sc=m.res.filter(Boolean).length;
+  return '<div class="card"><p class="q">'+esc(m.title)+'</p><div class="score">'+sc+' / '+m.qs.length+'</div>'
+    + (m.endNote?'<p class="hint" style="text-align:center">'+m.endNote(sc)+'</p>':'')+'</div>'
+    + (m.endExtra?m.endExtra(sc):'')
+    + '<div class="nav">'+(m.daily!=null?dailyNavHtml():'<button id="mqagain" class="pri">Otra vez</button><button data-go="'+(m.back||"home")+'">'+(m.backN||"Volver")+'</button>')+'</div>';
+}
+function wireMQ(a){
+  if(S.mode!=="mq") return;
+  a.querySelectorAll("[data-mq]").forEach(function(b){ b.onclick=function(){ mqAnswer(b.dataset.mq); render(); }; });
+  a.querySelectorAll("[data-oc]").forEach(function(b){ b.onclick=function(){ var q=S.mq.qs[S.mq.i]; (q.picked=q.picked||[]).push(+b.dataset.oc); render(); }; });
+  a.querySelectorAll("[data-och]").forEach(function(b){ b.onclick=function(){ var q=S.mq.qs[S.mq.i]; q.picked=q.picked.filter(function(x){return x!==+b.dataset.och;}); render(); }; });
+  var ck=a.querySelector("#mqchk"); if(ck) ck.onclick=function(){ var q=S.mq.qs[S.mq.i]; mqAnswer(q.picked.map(function(ix){return q.order[ix];}).join(" ")); render(); };
+  var cl=a.querySelector("#mqclr"); if(cl) cl.onclick=function(){ S.mq.qs[S.mq.i].picked=[]; render(); };
+  var nx=a.querySelector("#mqn"); if(nx) nx.onclick=function(){ mqNext(); render(); window.scrollTo(0,0); mqAuto(); };
+  var ag=a.querySelector("#mqagain"); if(ag) ag.onclick=function(){ var m=S.mq; if(m.restart) m.restart(); };
+}
+/* ---------- 1. Lecturas ---------- */
+function readDone(id){ return (REC.reads||{})[id]; }
+function viewLecturas(){
+  var L=lettersDone();
+  return '<p class="gp">Textos cortos como los del examen. <b>Toca cualquier palabra</b> para ver qué significa y oírla. Al final, unas preguntas para comprobar que lo has entendido.</p>'
+    + (L<BLESS.length?'<div class="soft"><b>Mejor cuando acabes las 8 lecciones de Letras.</b><p>Antes puedes leerlos igual: tocando cada palabra verás cómo se lee y qué significa.</p></div>':'')
+    + '<div class="ulist">'+READS.map(function(r,i){ var d=readDone(r.id);
+      return '<button class="urow '+(d?'done':'cur')+'" data-rd="'+i+'"><span class="unum">'+(d?'✓':(i+1))+'</span><span class="ut"><b lang="ru">'+esc(r.n)+'</b><small>'+esc(r.d)+' · '+r.lv+(d?' · '+d.sc+'/'+r.q.length+' en las preguntas':'')+'</small></span></button>'; }).join("")+'</div>';
+}
+function viewLectura(){
+  var R=S.rd, r=READS[R.k], G=readGloss(R.k);
+  var txt=r.s.map(function(s,si){
+    var html=esc(s[0]).replace(/([А-Яа-яЁё́]+(?:-[А-Яа-яЁё́]+)?)([.,!?:;»…]*)/g,function(_,w,pn){ return '<span class="nw"><button class="tok'+(R.sel===si+":"+w?' on':'')+'" data-tk="'+escA(w)+'" data-si="'+si+'">'+w+'</button>'+pn+'</span>'; });
+    return '<p class="rs">'+html+(R.tr?'<small>'+esc(s[1])+'</small>':'')+'</p>';
+  }).join("");
+  var gl='';
+  if(R.sel){ var w=R.sel.split(":").slice(1).join(":"); var mean=G[tkNorm(w)]||'—';
+    gl='<div class="gloss"><div><b lang="ru">'+esc(w)+'</b> <span class="gt">'+esc(trWord(w))+'</span><p>'+esc(mean)+'</p></div>'+spkBtn(w,"",0.7,"sm")+'</div>'; }
+  return '<div class="ukick">Lectura · '+r.lv+'</div><h2 class="uh" lang="ru">'+esc(r.n)+'</h2>'
+    + '<p class="legend">Toca una palabra para ver su significado. Lee primero sin traducción.</p>'
+    + '<div class="rtext" lang="ru">'+txt+'</div>'
+    + '<div class="spkrow">'+spkBtn(r.s.map(function(s){return s[0];}).join(" "),"Oír el texto",0.8,"sm")+'<button class="linkb" id="rdtr">'+(R.tr?'Ocultar la traducción':'Ver la traducción')+'</button></div>'
+    + '<div class="nav"><button id="rdq" class="pri">Responder '+r.q.length+' preguntas</button></div>' + gl;
+}
+function readQuiz(k){
+  var r=READS[k];
+  mqStart({title:r.n+" · preguntas", back:"lectura", backN:"Volver al texto", qs:r.q.map(function(q){
+    return {ask:q[0], ok:q[1], opts:shuffle(q.slice(1)), ocls:"sm"}; }),
+    onEnd:function(sc){ (REC.reads=REC.reads||{})[r.id]={date:today(), sc:sc}; },
+    endNote:function(sc){ return sc===r.q.length?'Lo has entendido todo.':'Vuelve al texto y busca las respuestas que fallaste.'; },
+    restart:function(){ readQuiz(k); }});
+}
+/* ---------- 2. Repaso espaciado de frases ---------- */
+function fKey(s){ return tkNorm(s).replace(/[^а-яе ]/g," ").replace(/\s+/g," ").trim(); }
+var FALL_C=null;
+function fAll(){ if(FALL_C) return FALL_C; FALL_C=[]; UNITS.forEach(function(u,ui){ u.ex.forEach(function(x){ FALL_C.push({r:x.r, t:x.t, e:x.e, u:ui, k:fKey(x.r)}); }); }); return FALL_C; }
+function fSeed(){
+  var fs=REC.fsrs||(REC.fsrs={}), t=dayNum(), ud=REC.udone||{}, n=0;
+  fAll().forEach(function(x){ if(ud[x.u] && !fs[x.k]){ fs[x.k]={b:1, d:t, l:0}; n++; } });
+  return n;
+}
+function fUpd(k, ok){
+  var fs=REC.fsrs||(REC.fsrs={}), t=dayNum(), c=fs[k];
+  if(!c){ fs[k]={b:ok?2:1, d:t+(ok?3:1), l:t}; return; }
+  if(ok){ if(c.l!==t) c.b=Math.min(5,c.b+1); } else c.b=1;
+  c.d=t+SRS_INT[c.b]; c.l=t;
+}
+function fDue(){ fSeed(); var fs=REC.fsrs, t=dayNum(); return fAll().filter(function(x){ var c=fs[x.k]; return c && c.d<=t; }).sort(function(a,b){ return fs[a.k].d-fs[b.k].d; }); }
+function fKnown(){ fSeed(); return fAll().filter(function(x){ return REC.fsrs[x.k]; }); }
+function frevBuild(n){
+  var due=shuffle(fDue().slice(0,n||8)), pool=fKnown(); if(pool.length<4) pool=pool.concat(fAll().slice(0,8));
+  return due.map(function(x,i){
+    var others=shuffle(pool.filter(function(z){return z.k!==x.k;})).slice(0,3);
+    var base={sayAfter:x.r, after:'<span lang="ru">'+esc(x.r)+'</span> — '+esc(x.e), onRes:function(ok){ fUpd(x.k,ok); }};
+    var toks=bare(x.r).replace(/[.!?,]/g,"").split(/\s+/).filter(Boolean);
+    var kind=[0,3,2][i%3];
+    if(i%2===1 && toks.length>=3 && toks.length<=8 && x.r.indexOf("—")<0)
+      return Object.assign(base,{ask:"Ordena la frase en ruso", big:'<div class="es sm2">'+esc(x.e)+'</div>', order:shuffleNot(toks), ok:toks.join(" ")});
+    if(kind===2) return Object.assign(base,{ask:"Escucha: ¿qué frase es?", big:'', auto:x.r, ok:bare(x.r), ocls:"ru", opts:shuffle([x].concat(others)).map(function(z){return bare(z.r);})});
+    if(kind===3) return Object.assign(base,{ask:"¿Cómo se dice en ruso?", big:'<div class="es sm2">'+esc(x.e)+'</div>', ok:bare(x.r), ocls:"ru", opts:shuffle([x].concat(others)).map(function(z){return bare(z.r);})});
+    return Object.assign(base,{ask:"¿Qué significa?", big:'<div class="wordcard xl" lang="ru">'+esc(x.r)+'</div><p class="legend" style="text-align:center">'+esc(x.t)+'</p>', ok:x.e, ocls:"sm", opts:shuffle([x].concat(others)).map(function(z){return z.e;})});
+  });
+}
+function shuffleNot(a){ var o=a.slice(); for(var t=0;t<8;t++){ shuffle(o); if(o.join(" ")!==a.join(" ")) break; } return o; }
+function frevStart(n, daily){
+  var qs=frevBuild(n||8); if(!qs.length) return false;
+  mqStart({title:"Repaso de frases", qs:qs, daily:daily, back:"home", backN:"Inicio",
+    endNote:function(){ var d=fDue().length; return d?'Te quedan '+plural(d,"frase pendiente","frases pendientes")+' para hoy.':'Al día: las frases volverán cuando toque repasarlas.'; },
+    restart:function(){ if(!frevStart(8)) go("home"); }});
+  return true;
+}
+/* ---------- 3. Lectura rápida ---------- */
+function flashPool(){
+  var srs=REC.srs||{}, p=allW().filter(function(x){ return srs[lw(x)] && lw(x).length>=3 && lw(x).indexOf(" ")<0; });
+  if(p.length<20) p=p.concat(BUK.filter(function(x){ return lw(x).length>=3 && lw(x).length<=7 && lw(x).indexOf(" ")<0; }).slice(0,60));
+  return p;
+}
+function flashStart(){
+  var ms=REC.flashMs||900, pool=flashPool(), ws=shuffle(pool.slice()).slice(0,15);
+  S.flash={ms:ms, best:ms};
+  mqStart({title:"Lectura rápida", back:"practicar", backN:"Practicar", qs:ws.map(function(w){
+    var c=lw(w), mis=misspellings(w);
+    if(mis.length<3) mis=mis.concat(shuffle(pool.filter(function(z){ return lw(z)!==c && lw(z).length===c.length; })).map(lw));
+    var opts=shuffle([c].concat(shuffle(mis.filter(function(z,i,a){return a.indexOf(z)===i && z!==c;})).slice(0,3)));
+    var q={ask:"Mira la palabra: ¿cuál era?", ok:c, opts:opts, ocls:"ru", sayAfter:w.w, after:esc(c)+' · '+esc(w.t)+' · '+esc(w.m),
+      onRes:function(ok){ var f=S.flash; f.ms=ok?Math.max(250,Math.round(f.ms*0.85)):Math.min(2000,Math.round(f.ms*1.25)); f.best=Math.min(f.best,f.ms); }};
+    Object.defineProperty(q,"flash",{get:function(){ return S.flash.ms; }, enumerable:true});
+    q.word=c;
+    return q; }),
+    onEnd:function(sc){ REC.flashMs=Math.max(250,Math.min(2000,S.flash.ms)); },
+    endNote:function(sc){ return 'Ahora la palabra se ve '+(S.flash.ms/1000).toFixed(2).replace(".",",")+' s. La próxima vez empiezas a esa velocidad.'; },
+    restart:function(){ flashStart(); }});
+}
+/* ---------- 4. Diálogos ---------- */
+function dialDone(id){ return (REC.dialogs||{})[id]; }
+function viewDialogos(){
+  return '<p class="gp">Situaciones reales en ruso. La otra persona habla (puedes oírla) y tú eliges qué responder. Si fallas, te explica por qué y vuelves a intentarlo.</p>'
+    + (unitsDone()<3?'<div class="soft"><b>Mejor después de las 3 primeras unidades de Frases.</b><p>Puedes probar ya: cada respuesta lleva su explicación.</p></div>':'')
+    + '<div class="ulist">'+DIALS.map(function(d,i){ var r=dialDone(d.id), nt=d.t.filter(function(t){return Array.isArray(t[0]);}).length;
+      return '<button class="urow '+(r?'done':'cur')+'" data-dl="'+i+'"><span class="unum">'+(r?'✓':(i+1))+'</span><span class="ut"><b>'+esc(d.n)+'</b><small>'+esc(d.d)+' · '+nt+' respuestas'+(r?' · '+r.sc+'/'+nt+' a la primera':'')+'</small></span></button>'; }).join("")+'</div>';
+}
+function dialNextMe(d,from){ for(var j=from;j<d.t.length;j++) if(Array.isArray(d.t[j][0])) return j; return d.t.length; }
+function dialStart(k){
+  var d=DIALS[k];
+  S.dl={k:k, i:dialNextMe(d,0), wrong:{}, first:0, ord:{}};
+  d.t.forEach(function(t,i){ if(Array.isArray(t[0])) S.dl.ord[i]=shuffle(t.map(function(_,j){return j;})); });
+  go("dialogo"); dialSay(0, S.dl.i);
+}
+function dialSay(from,to){ var d=DIALS[S.dl.k], txt=[]; for(var j=from;j<to && j<d.t.length;j++) if(!Array.isArray(d.t[j][0])) txt.push(d.t[j][0]); if(txt.length) speak(txt.join(" "),0.8); }
+function viewDialogo(){
+  var D=S.dl, d=DIALS[D.k], bub='', i, end=D.i>=d.t.length;
+  for(i=0;i<Math.min(D.i,d.t.length);i++){
+    var t=d.t[i];
+    if(!Array.isArray(t[0])) bub+='<div class="bub them"><p lang="ru">'+esc(t[0])+'</p><small>'+esc(t[1])+'</small>'+spkBtn(t[0],"",0.8,"sm")+'</div>';
+    else { var c=t.filter(function(o){return o[2];})[0]; bub+='<div class="bub me"><p lang="ru">'+esc(c[0])+'</p><small>'+esc(c[1])+'</small></div>'; }
+  }
+  var nt=d.t.filter(function(t){return Array.isArray(t[0]);}).length;
+  var head='<div class="ukick">Diálogo · '+esc(d.d)+'</div><h2 class="uh">'+esc(d.n)+'</h2>';
+  if(end){
+    return head+'<div class="dchat">'+bub+'</div>'
+      + '<div class="card"><p class="q">Diálogo completo</p><div class="score">'+D.first+' / '+nt+'</div><p class="hint" style="text-align:center">respuestas acertadas a la primera</p></div>'
+      + '<div class="spkrow">'+spkBtn(d.t.map(function(t){ return Array.isArray(t[0])?t.filter(function(o){return o[2];})[0][0]:t[0]; }).join(" "),"Oír el diálogo entero",0.8,"sm")+'</div>'
+      + '<p class="legend">Léelo en voz alta haciendo tú las dos partes: así se prepara la parte oral del examen.</p>'
+      + '<div class="nav"><button id="dlagain" class="pri">Otra vez</button><button data-go="dialogos">Otros diálogos</button></div>';
+  }
+  var cur=d.t[D.i], wr=D.wrong[D.i]||[];
+  var opts='<p class="q dq">Tu respuesta:</p><div class="opts">'+D.ord[D.i].map(function(j){ var o=cur[j], bad=wr.indexOf(j)>=0;
+      return '<button class="ru'+(bad?' bad':'')+'" data-dopt="'+j+'"'+(bad?' disabled':'')+' lang="ru">'+esc(o[0])+'</button>'; }).join("")+'</div>';
+  if(wr.length) opts+='<div class="verdict"><b>No.</b> '+esc(cur[wr[wr.length-1]][3])+' Prueba otra.</div>';
+  return head+'<div class="dchat">'+bub+'</div>'+opts;
+}
+function wireDialogo(a){
+  a.querySelectorAll("[data-dl]").forEach(function(b){ b.onclick=function(){ dialStart(+b.dataset.dl); }; });
+  a.querySelectorAll("[data-dopt]").forEach(function(b){ b.onclick=function(){
+    var D=S.dl, d=DIALS[D.k], t=d.t[D.i], j=+b.dataset.dopt;
+    if(t[j][2]){
+      if(!(D.wrong[D.i]||[]).length) D.first++;
+      var from=D.i+1; D.i=dialNextMe(d,from);
+      dialSay(from, D.i);
+      if(D.i>=d.t.length){
+        var prev=(REC.dialogs||{})[d.id]; (REC.dialogs=REC.dialogs||{})[d.id]={date:today(), sc:Math.max(D.first, prev?prev.sc:0)};
+        markActive(); recSave();
+      }
+    } else (D.wrong[D.i]=D.wrong[D.i]||[]).push(j);
+    render();
+  }; });
+  var ag=a.querySelector("#dlagain"); if(ag) ag.onclick=function(){ dialStart(S.dl.k); };
+}
+/* ---------- pantalla Practicar ---------- */
+function practRows(){
+  var fd=fDue().length, nr=Object.keys(REC.reads||{}).length, nd=Object.keys(REC.dialogs||{}).length, nw=Object.keys(REC.writings||{}).length;
+  var rows=[];
+  rows.push('<button class="mrow" data-go="lecturas"><b>Lecturas</b><small>Textos cortos con las palabras que tocas traducidas · '+nr+' de '+READS.length+' leídos</small></button>');
+  rows.push('<button class="mrow" data-go="dialogos"><b>Diálogos</b><small>Cafetería, estación, médico, hotel… eliges qué responder · '+nd+' de '+DIALS.length+'</small></button>');
+  if(fKnown().length) rows.push('<button class="mrow" id="frevgo"><b>Repaso de frases</b><small>'+(fd?plural(fd,"frase pendiente","frases pendientes")+' de tus unidades':'Al día · las frases de tus unidades vuelven cuando toca')+'</small></button>');
+  rows.push('<button class="mrow" id="flashgo"><b>Lectura rápida</b><small>La palabra se ve un instante: reconócela · '+((REC.flashMs||900)/1000).toFixed(2).replace(".",",")+' s</small></button>');
+  rows.push('<button class="mrow" data-go="escribir"><b>Escribir sobre ti</b><small>Escritura guiada frase a frase · '+nw+' de '+WRIT.length+'</small></button>');
+  return rows.join("");
+}
+function viewPracticar(){ return '<p class="gp">Leer, entender y usar lo que ya has aprendido.</p><div class="mlist">'+practRows()+'</div>'; }
+function wirePracticar(a){
+  var fg=a.querySelector("#frevgo"); if(fg) fg.onclick=function(){ if(!frevStart(8)){ toast("No tienes frases pendientes hoy. Vuelven cuando toca repasarlas."); } };
+  var fl=a.querySelector("#flashgo"); if(fl) fl.onclick=function(){ flashStart(); };
+  a.querySelectorAll("[data-rd]").forEach(function(b){ b.onclick=function(){ S.rd={k:+b.dataset.rd, sel:null, tr:false}; go("lectura"); }; });
+  a.querySelectorAll("[data-tk]").forEach(function(b){ b.onclick=function(){ var key=b.dataset.si+":"+b.dataset.tk; S.rd.sel=(S.rd.sel===key?null:key); render(); if(S.rd.sel) speak(b.dataset.tk,0.7); }; });
+  var tr=a.querySelector("#rdtr"); if(tr) tr.onclick=function(){ S.rd.tr=!S.rd.tr; render(); };
+  var rq=a.querySelector("#rdq"); if(rq) rq.onclick=function(){ readQuiz(S.rd.k); };
+}
+
 function viewHome(){
   var lv=levelNow();
   return '<div class="hometop"><span class="htitle">Entrenador de ruso</span><span class="lvl" title="Tu nivel según lo que has aprendido">Nivel '+esc(lv.k)+'</span></div>'
     + audioRow() + dailyCard()
     + '<h2 class="sec hsec">Aprendizaje</h2><p class="legend hleg">Elige tú qué trabajar. Cada parte avanza por su cuenta.</p>'
     + '<div class="plist">'+partRow("letras")+partRow("palabras")+partRow("frases")+'</div>'
+    + '<h2 class="sec hsec">Practicar</h2><div class="mlist">'+practRows()+'</div>'
     + moreRows();
 }
 /* ================= UNIDADES A1/A2: APRENDER Y PRACTICAR ================= */
@@ -2329,9 +2819,10 @@ function buildPlan(){
   if(due>40){ ph=4; add({t:"srs",n:25}); if(hasU) add({t:"gram"}); else if(L>0) add({t:"lrev"}); add({t:"srs",n:15}); }
   else if(ph===1){ if(L>0) add({t:"lrev"}); else if(due) add({t:"srs",n:8}); add(heavy()); if(pa) add({t:"pack",k:pc}); }
   else if(ph===2){ if(due) add({t:"srs",n:15}); else if(L>0) add({t:"lrev"}); add(heavy()); if(pa) add({t:"pack",k:pc}); }
-  else { if(due) add({t:"srs",n:25}); if(hasU) add({t:"gram"}); add(odd&&fr?{t:"unit",k:u}:(pa?{t:"pack",k:pc}:heavy())); }
+  else { if(due) add({t:"srs",n:25}); if(hasU) add(!odd && fDue().length ? {t:"frev"} : {t:"gram"}); add(odd&&fr?{t:"unit",k:u}:(pa?{t:"pack",k:pc}:heavy())); }
   if(steps.length<2){ if(pa && !steps.some(function(s){return s.t==="pack";})) add({t:"pack",k:pc}); else if(L>0 && !steps.some(function(s){return s.t==="lrev";})) add({t:"lrev"}); }
   if(!steps.length) add(heavy()||{t:"lrev"});
+  if(steps.length<3 && hasU && fDue().length>=4 && !steps.some(function(s){return s.t==="frev";})) add({t:"frev"});
   return {date:today(), ph:ph, steps:steps, done:{}};
 }
 function planToday(){
@@ -2344,6 +2835,7 @@ function stepInfo(s){
   if(s.t==="pack") return {n:"Palabras · "+PACKS[s.k].n, d:plural(PACKS[s.k].w.length,"palabra nueva","palabras nuevas"), min:5, nw:true};
   if(s.t==="srs"){ var n=Math.min(s.n, Math.max(srsDue().length,1)); return {n:"Repaso de palabras", d:plural(n,"palabra pendiente","palabras pendientes"), min:Math.max(2,Math.round(n*12/60))}; }
   if(s.t==="lrev") return {n:"Repaso de letras", d:"10 letras que ya has visto", min:2};
+  if(s.t==="frev"){ var nf=Math.min(10, Math.max(fDue().length,1)); return {n:"Repaso de frases", d:plural(nf,"frase de tus unidades","frases de tus unidades"), min:Math.max(2,Math.round(nf*20/60))}; }
   if(s.t==="gram") return {n:"Repaso de gramática", d:"8 preguntas de las unidades que ya sabes", min:2};
   return {n:"",d:"",min:0};
 }
@@ -2356,6 +2848,7 @@ function dailyGo(i){
   if(i<0){ extraStart(); return; }
   var s=p.steps[i];
   if(s.t==="srs" && !srsDue().length){ p.done[i]=true; recSave(); return dailyGo(); }
+  if(s.t==="frev"){ S.dstep=i; if(!frevStart(10,i)){ p.done[i]=true; recSave(); return dailyGo(); } try{ window.scrollTo(0,0); }catch(e){} return; }
   S.dstep=i;
   if(s.t==="read"){ S.blk={view:"start", les:s.k, mode:bmodeNow()};
     if(s.k<BLESS.length && !(REC.introSeen||{})[s.k]){ S.blk.view="intro"; S.blk.daily=i; go("bloque"); }
@@ -2706,7 +3199,7 @@ function viewConsultar(){
 }
 function sideNav(){
   function it(m,label,extra,attr){
-    var on = S.mode===m || (m==="afrases"&&(S.mode==="unidad"||S.mode==="unidades")) || (m==="apalabras"&&S.mode==="paquete") || (m==="escribir"&&S.mode==="escritura");
+    var on = S.mode===m || (m==="afrases"&&(S.mode==="unidad"||S.mode==="unidades")) || (m==="apalabras"&&S.mode==="paquete") || (m==="escribir"&&S.mode==="escritura") || (m==="lecturas"&&S.mode==="lectura") || (m==="dialogos"&&S.mode==="dialogo");
     return '<button class="sbi'+(on?' on':'')+'" '+(attr||'data-go="'+m+'"')+'>'
       + '<span>'+esc(label)+'</span>'+(extra?'<span class="sbx">'+extra+'</span>':'')+'</button>';
   }
@@ -2720,6 +3213,9 @@ function sideNav(){
     + it("aletras","Letras",pill(Math.min(L,BLESS.length)+"/"+BLESS.length))
     + it("apalabras","Palabras",partOpen("palabras")?pill(wordsLearned()+"/"+A2.length):"")
     + it("afrases","Frases",partOpen("frases")?pill(unitsDone()+"/"+UNITS.length):"")
+    + '<div class="sbh">Practicar</div>'
+    + it("lecturas","Lecturas",pill(Object.keys(REC.reads||{}).length+"/"+READS.length))
+    + it("dialogos","Diálogos",pill(Object.keys(REC.dialogs||{}).length+"/"+DIALS.length))
     + it("escribir","Escribir",pill(Object.keys(REC.writings||{}).length+"/"+WRIT.length))
     + '<div class="sbh">Consultar</div>'
     + CONS.map(function(m){ return it(m, SECT[m].n); }).join("")
@@ -2836,7 +3332,7 @@ function onKey(e){
   if(n){
     var marks=document.querySelectorAll('#app [data-simmark]');
     if(marks.length && n<=2){ e.preventDefault(); marks[n-1].click(); return; }
-    var opts=document.querySelectorAll('#app .opts button:not([disabled])');
+    var opts=document.querySelectorAll('#app .opts:not(.hide) button:not([disabled])');
     if(opts[n-1]){ e.preventDefault(); opts[n-1].click(); }
     return;
   }
@@ -3524,9 +4020,10 @@ function stressIdx(w){
   if(st<0) for(var k=0;k<letters.length;k++) if(letters[k]==="ё"){ st=k; break; }
   return st;
 }
+var RUDE=/анус|ху[йяеи]|пизд|жоп|бля|[её]б[аул]|муд[ао]|сра[лт]|говн|сук[аи]|дерьм|пук|пис[яь]/;
 function misspellings(x){
   var w=lw(x).split(""), st=stressIdx(x.w), out=[];
-  function add(arr){ var s=arr.join(""); if(s!==w.join("") && out.indexOf(s)<0) out.push(s); }
+  function add(arr){ var s=arr.join(""); if(s!==w.join("") && out.indexOf(s)<0 && !RUDE.test(s)) out.push(s); }
   var allA=w.slice(), changed=false;
   w.forEach(function(c,i){ if(i!==st && c==="о"){ allA[i]="а"; changed=true; } if(i!==st && c==="е"){ allA[i]="и"; changed=true; } });
   if(changed) add(allA);
@@ -4037,6 +4534,12 @@ function render(){
   else if(S.mode==="nivel") body=viewNivel();
   else if(S.mode==="sync") body=viewSync();
   else if(S.mode==="escribir") body=viewEscribir();
+  else if(S.mode==="practicar") body=viewPracticar();
+  else if(S.mode==="lecturas") body=viewLecturas();
+  else if(S.mode==="lectura"){ if(!S.rd){ S.mode="lecturas"; body=viewLecturas(); } else body=viewLectura(); }
+  else if(S.mode==="dialogos") body=viewDialogos();
+  else if(S.mode==="dialogo"){ if(!S.dl){ S.mode="dialogos"; body=viewDialogos(); } else body=viewDialogo(); }
+  else if(S.mode==="mq") body=viewMQ();
   else if(S.mode==="escritura"){ if(!S.wr){ S.mode="escribir"; body=viewEscribir(); } else body=viewEscritura(); }
   else if(S.mode==="unidad") body=viewUnidad();
   else if(S.mode==="consultar") body=viewConsultar();
@@ -4251,6 +4754,7 @@ function wire(){
   var dg=a.querySelector("#dgo"); if(dg) dg.onclick=function(){ dailyGo(); };
   wireSync(a);
   wireEscritura(a);
+  wireMQ(a); wireDialogo(a); wirePracticar(a);
   var ig=a.querySelector("#introgo"); if(ig) ig.onclick=function(){ var d0=S.blk.daily; (REC.introSeen=REC.introSeen||{})[S.blk.les]=1; recSave(); blkStart(); if(d0!=null) S.blk.daily=d0; render(); window.scrollTo(0,0); };
   var dg2=a.querySelector("#dgo2"); if(dg2) dg2.onclick=function(){ dailyGo(); };
   var at=a.querySelector("#audtest"); if(at) at.onclick=function(){ speak("Привет! Это русский язык.",0.85); REC.audioOk=1; recSave(); render(); };

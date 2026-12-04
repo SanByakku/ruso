@@ -1,6 +1,6 @@
 /* Entrenador de ruso: funciona sin conexión.
    La página se pide primero a la red (para recibir mejoras) y, si no hay red, sale de la copia guardada. */
-var CACHE = "ruso-v7";
+var CACHE = "ruso-v8";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
