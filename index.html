@@ -363,6 +363,19 @@
   .glyph.wordp{font-size:52px}
   .synccode{width:100%;box-sizing:border-box;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical;word-break:break-all}
   .soft.good b{color:var(--ok)}
+  .wrin{width:100%;box-sizing:border-box;font:20px/1.45 inherit;font-family:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;margin-top:12px}
+  .wrin:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .wframe{margin:8px 0 0;color:var(--dim);font-size:14px} .wframe b{color:var(--text);font-size:17px}
+  .wmine,.wmodel{margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+  .wmine small,.wmodel small{display:block;color:var(--dim);font-size:12px;margin-bottom:4px}
+  .wmine p,.wmodel p{margin:0 0 6px;font-size:19px;line-height:1.4}
+  .wmodel{border-color:var(--accent)} .wmodel span{display:block;color:var(--dim);font-size:14px;margin-bottom:6px}
+  .wiss{margin:6px 0 4px;padding-left:20px} .wiss li{margin:3px 0}
+  .verdict.ok b{color:var(--ok)}
+  .wtext{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+  .wtext p{margin:0 0 8px;font-size:18px;line-height:1.45} .wtext p:last-child{margin:0}
+  .wtext.model small{display:block;color:var(--dim);font-size:13px}
+
   .glyph.nivl{font-size:72px;letter-spacing:.08em}
   .unk{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
   .unk .unkl{display:flex;flex-direction:column;align-items:center;min-width:64px;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
@@ -1662,6 +1675,8 @@ var SECT={
   paquete:{n:"Palabras",kind:"nav"},
   nivel:{n:"Test de nivel",kind:"nav"},
   sync:{n:"Pasar el progreso",kind:"nav"},
+  escribir:{n:"Escribir",kind:"nav"},
+  escritura:{n:"Escribir",kind:"nav"},
   unidad:{n:"Unidad",kind:"nav"},
   consultar:{n:"Consultar",kind:"nav"},
   bloque:{n:"Lectura",kind:"test"}
@@ -1842,6 +1857,150 @@ function wireSync(a){
     syncDecode(v).then(function(o){ syncApply(o); S.sync.ok=true; S.sync.msg="Progreso unido."; S.sync.sum="Ahora tienes: "+syncSummary(REC)+"."; S.sync.input=""; S.sync.code=null; render(); },
       function(){ S.sync.ok=false; S.sync.msg="Ese código no se puede leer."; S.sync.sum="Comprueba que lo has pegado entero: empieza por RUSO y no tiene cortes."; render(); });
   };
+}
+
+/* ================= ESCRITURA GUIADA ================= */
+/* cada paso: pregunta (es), arranque sugerido, arranques aceptados (normalizados), modelo + traducción, y una nota */
+var WRIT=[
+ {id:"pres", n:"Preséntate", u:3, d:"Tu nombre, de dónde eres, dónde vives, tu trabajo, idiomas y gustos.", st:[
+  {q:"¿Cómo te llamas?", f:"Меня зовут …", need:["меня зовут"], m:"Меня́ зову́т Дие́го.", e:"Me llamo Diego.", tip:"Literalmente «a mí me llaman»: меня, no я."},
+  {q:"¿De dónde eres?", f:"Я из …", need:["я из"], m:"Я из Испа́нии.", e:"Soy de España.", tip:"из + genitivo: Испания → Испании."},
+  {q:"¿Dónde vives?", f:"Я живу в …", need:["я живу"], m:"Я живу́ в Вале́нсии.", e:"Vivo en Valencia.", tip:"в + prepositivo: Валенсия → Валенсии."},
+  {q:"¿En qué trabajas?", f:"Я работаю … / Я …", need:["я "], m:"Я вое́нный. Я рабо́таю в а́рмии.", e:"Soy militar. Trabajo en el ejército.", tip:"Sin verbo «ser»: Я военный, Я инженер."},
+  {q:"¿Qué idiomas hablas?", f:"Я говорю …", need:["я говорю"], m:"Я говорю́ по-испа́нски и немно́го по-ру́сски.", e:"Hablo español y un poco de ruso.", tip:"Con говорить, el idioma va con по-: по-русски."},
+  {q:"¿Qué te gusta hacer?", f:"Я люблю …", need:["я люблю","мне нравится"], m:"Я люблю́ спорт и чита́ть.", e:"Me gusta el deporte y leer.", tip:"люблю + infinitivo (читать) o + cosa (спорт)."}]},
+ {id:"fam", n:"Mi familia", u:3, d:"Hermanos, padres y amigos.", st:[
+  {q:"¿Tienes hermanos?", f:"У меня есть …", need:["у меня"], m:"У меня́ есть брат и сестра́.", e:"Tengo un hermano y una hermana.", tip:"«Tengo» es у меня есть: «en mí hay»."},
+  {q:"¿Cómo se llama tu madre?", f:"Мою маму зовут …", need:["мою маму зовут","маму зовут","мою мать зовут"], m:"Мою́ ма́му зову́т Мари́я.", e:"Mi madre se llama María.", tip:"Con зовут, la persona en acusativo: моя мама → мою маму."},
+  {q:"¿Y tu padre? ¿En qué trabaja?", f:"Мой папа …", need:["мой папа","мой отец","папа","отец"], m:"Мой па́па рабо́тает в магази́не.", e:"Mi padre trabaja en una tienda.", tip:"Él: работает, con -ет."},
+  {q:"¿Dónde viven tus padres?", f:"Мои родители живут в …", need:["мои родители","родители"], m:"Мои́ роди́тели живу́т в Испа́нии.", e:"Mis padres viven en España.", tip:"Ellos: живут, con -ут."},
+  {q:"¿Cómo se llama tu mejor amigo o amiga?", f:"Моего друга зовут … / Мою подругу зовут …", need:["моего друга зовут","друга зовут","мою подругу зовут","подругу зовут"], m:"Моего́ дру́га зову́т Па́бло.", e:"Mi amigo se llama Pablo.", tip:"Acusativo de persona: друг → друга, подруга → подругу."}]},
+ {id:"dia", n:"Mi día", u:9, d:"A qué hora te levantas, qué desayunas, cómo vas al trabajo.", st:[
+  {q:"¿A qué hora te levantas?", f:"Я встаю в …", need:["я встаю"], m:"Я встаю́ в семь часо́в.", e:"Me levanto a las siete.", tip:"в + hora; de 5 a 20, часов."},
+  {q:"¿Qué desayunas?", f:"Утром я ем … и пью …", need:["утром","на завтрак","я ем","я пью"], m:"У́тром я ем хлеб и пью ко́фе.", e:"Por la mañana como pan y bebo café.", tip:"Lo que comes va en acusativo: вода → воду."},
+  {q:"¿Cómo vas al trabajo?", f:"Я езжу на работу на …", need:["я езжу","я еду","я хожу","я иду"], m:"Я е́зжу на рабо́ту на маши́не.", e:"Voy al trabajo en coche.", tip:"на + prepositivo para el transporte: на машине, на автобусе."},
+  {q:"¿Hasta qué hora trabajas?", f:"Я работаю до …", need:["я работаю"], m:"Я рабо́таю до трёх.", e:"Trabajo hasta las tres.", tip:"до + genitivo: три → трёх."},
+  {q:"¿Qué haces por la tarde?", f:"Вечером я …", need:["вечером"], m:"Ве́чером я гуля́ю и́ли чита́ю.", e:"Por la tarde paseo o leo.", tip:"вечером no lleva preposición."}]},
+ {id:"ocio", n:"Mi tiempo libre", u:10, d:"Fin de semana, deporte, música y amigos.", st:[
+  {q:"¿Qué haces el fin de semana?", f:"В выходные я …", need:["в выходные"], m:"В выходны́е я отдыха́ю.", e:"El fin de semana descanso.", tip:"в выходные = el fin de semana."},
+  {q:"¿Qué deporte haces?", f:"Я хожу в … / Я играю в …", need:["я хожу","я играю","я занимаюсь"], m:"Я хожу́ в спортза́л.", e:"Voy al gimnasio.", tip:"Deportes: играть в футбол; adónde: в спортзал."},
+  {q:"¿Qué música o qué películas te gustan?", f:"Мне нравится … / Я люблю …", need:["мне нравится","мне нравятся","я люблю"], m:"Мне нра́вится ру́сская му́зыка.", e:"Me gusta la música rusa.", tip:"Con нравится, lo que gusta va como sujeto."},
+  {q:"¿Con quién pasas el tiempo libre?", f:"Я гуляю с …", need:["я "], m:"Я гуля́ю с дру́гом.", e:"Paseo con un amigo.", tip:"с + instrumental: друг → другом."}]},
+ {id:"vchera", n:"Ayer", u:11, d:"Dónde estuviste, qué hiciste, qué tiempo hizo.", st:[
+  {q:"¿Dónde estuviste ayer?", f:"Вчера я был(а) в …", need:["вчера"], m:"Вчера́ я был в Мадри́де.", e:"Ayer estuve en Madrid.", tip:"был si eres hombre, была si eres mujer."},
+  {q:"¿Qué hiciste?", f:"Я …", need:["я "], m:"Я гуля́л в па́рке.", e:"Paseé por el parque.", tip:"Pasado: quita -ть y añade -л (-ла en femenino)."},
+  {q:"¿Qué tiempo hizo?", f:"Погода была …", need:["погода была","было"], m:"Пого́да была́ хоро́шая.", e:"Hizo buen tiempo.", tip:"погода es femenino: была, хорошая."},
+  {q:"¿Qué comiste?", f:"Я ел(а) …", need:["я ел","я ела","на обед","вечером"], m:"Я ел ры́бу и пил чай.", e:"Comí pescado y bebí té.", tip:"ел/ела, пил/пила según seas hombre o mujer."}]}
+];
+var HOMO={a:"а",o:"о",e:"е",p:"р",c:"с",x:"х",y:"у",k:"к",m:"м",t:"т",b:"в",h:"н",A:"А",O:"О",E:"Е",P:"Р",C:"С",X:"Х",Y:"У",K:"К",M:"М",T:"Т",B:"В",H:"Н"};
+function wNorm(s){ return bare(String(s)).toLowerCase().replace(/ё/g,"е").replace(/[.,!?¿¡;:«»"—–\-()]/g," ").replace(/\s+/g," ").trim(); }
+var WDICT=null;
+function wDict(){
+  if(WDICT) return WDICT; WDICT={};
+  var add=function(t){ wNorm(t).split(" ").forEach(function(x){ if(x) WDICT[x]=1; }); };
+  BUK.forEach(function(x){add(x.w);}); A2.forEach(function(x){add(x.w);}); FRASES.forEach(function(x){add(x.w);});
+  UNITS.forEach(function(u){ u.w.forEach(function(x){add(x.w);}); u.ex.forEach(function(x){add(x.r);}); u.q.forEach(function(q){ add(q.p); q.o.forEach(add); }); u.g.tab&&u.g.tab.forEach(function(r){add(r[0]);}); });
+  WRIT.forEach(function(w){ w.st.forEach(function(st){ add(st.m); add(st.f); }); });
+  return WDICT;
+}
+function lev(a,b){ var m=a.length,n=b.length; if(Math.abs(m-n)>1) return 9; var d=[]; for(var i=0;i<=m;i++){ d[i]=[i]; } for(var j=0;j<=n;j++) d[0][j]=j;
+  for(i=1;i<=m;i++) for(j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function wCheck(txt, st){
+  var out={issues:[], fixable:false}, t=String(txt||"").trim();
+  if(!t){ out.issues.push({k:"empty", m:"Escribe al menos una frase."}); return out; }
+  /* letras latinas mezcladas: el error más típico del teclado del móvil */
+  var lat=[]; t.split(/\s+/).forEach(function(w){ if(/[а-яё]/i.test(w) && /[a-z]/i.test(w)) lat.push(w); else if(/^[a-z]+$/i.test(w.replace(/[.,!?]/g,""))) lat.push(w); });
+  if(lat.length){ out.fixable=lat.some(function(w){ return /[а-яё]/i.test(w); });
+    out.issues.push({k:"lat", m:"Hay letras latinas mezcladas en: "+lat.join(", ")+". Por fuera son iguales, pero no son rusas."}); }
+  var n=wNorm(wFixLatin(t));
+  if(!st.need.some(function(x){ return n.indexOf(x.trim())===0 || (" "+n+" ").indexOf(" "+x.trim()+" ")>=0; }))
+    out.issues.push({k:"frame", m:"Para esta pregunta, empieza así: "+st.f});
+  var D=wDict(), sug=[];
+  n.split(" ").forEach(function(w){
+    if(w.length<4 || D[w] || /[a-z]/.test(w)) return;
+    var best=null; for(var k in D){ if(Math.abs(k.length-w.length)<=1 && lev(k,w)===1){ best=k; break; } }
+    if(best) sug.push(w+" → ¿"+best+"?");
+  });
+  if(sug.length) out.issues.push({k:"spell", m:"Revisa: "+sug.join(" · ")+" (si es lo que querías, déjalo)."});
+  if(!/^[А-ЯЁA-Z]/.test(t)) out.issues.push({k:"cap", m:"Empieza con mayúscula.", soft:true});
+  if(!/[.!?]$/.test(t)) out.issues.push({k:"dot", m:"Termina con un punto.", soft:true});
+  return out;
+}
+function wFixLatin(t){ return t.split(/(\s+)/).map(function(w){ return /[а-яё]/i.test(w) ? w.replace(/[aoepcxykmtbhAOEPCXYKMTBH]/g,function(c){ return HOMO[c]||c; }) : w; }).join(""); }
+function wDone(id){ return !!(REC.writings||{})[id]; }
+function viewEscribir(){
+  var u=unitsDone();
+  var list='<div class="ulist">'+WRIT.map(function(w,i){
+    var done=wDone(w.id), rec=u>=w.u+1 || done;
+    return '<button class="urow '+(done?'done':(rec?'cur':'lock'))+'" data-wr="'+i+'"><span class="unum">'+(done?'✓':(i+1))+'</span>'
+      + '<span class="ut"><b>'+esc(w.n)+'</b><small>'+(done?'Escrito el '+esc(REC.writings[w.id].date)+' · puedes reescribirlo':(rec?esc(w.d):'Recomendado tras la Unidad '+(w.u+1)+' de Frases · puedes probarlo'))+' · '+w.st.length+' frases · 5 min</small></span></button>';
+  }).join("")+'</div>';
+  return '<p class="gp">Escribes frase a frase sobre ti, con tu teclado cirílico. La app revisa lo que escribes, te enseña cómo lo diría un nativo y puedes oír tu propio texto.</p>'
+    + (isPC()?'<p class="legend">En el PC: si no tienes el teclado ruso instalado, la app convierte tus teclas con el teclado '+(KBMODE==="fon"?'fonético':'ЙЦУКЕН')+' que usas en los ejercicios.</p>':'')
+    + list;
+}
+function viewEscritura(){
+  var W=S.wr, task=WRIT[W.k], st=task.st[W.i];
+  if(W.i>=task.st.length || W.view==="end"){
+    var lines=W.lines.filter(Boolean), txt=lines.join(" ");
+    return '<div class="ukick">'+esc(task.n)+' · tu texto</div><h2 class="uh">Así te ha quedado</h2>'
+      + '<div class="wtext">'+lines.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</div>'
+      + '<div class="spkrow">'+spkBtn(txt,"Oír mi texto",0.8,"sm")+'</div>'
+      + '<h2 class="sec">El texto modelo</h2><div class="wtext model">'+task.st.map(function(s){ return '<p>'+esc(s.m)+'<small>'+esc(s.e)+'</small></p>'; }).join("")+'</div>'
+      + '<div class="spkrow">'+spkBtn(task.st.map(function(s){return s.m;}).join(" "),"Oír el modelo",0.8,"sm")+'</div>'
+      + '<p class="legend">Tu texto queda guardado. Léelo en voz alta un par de veces: es el que te servirá para presentarte en el examen oral.</p>'
+      + '<div class="nav"><button id="wrhome" class="pri">Volver a Escribir</button><button id="gohome2">Inicio</button></div>';
+  }
+  var head='<div class="meta"><span>'+esc(task.n)+' · frase '+(W.i+1)+' de '+task.st.length+'</span><span>Escritura guiada</span></div>'
+    + '<div class="dbar"><div style="width:'+Math.round(W.i/task.st.length*100)+'%"></div></div>';
+  var card='<div class="card wq"><p class="q">'+esc(st.q)+'</p><p class="wframe">Empieza: <b>'+esc(st.f)+'</b></p></div>';
+  var area='<textarea id="wrin" class="wrin" lang="ru" rows="3" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Escribe en ruso…">'+esc(W.cur||"")+'</textarea>';
+  if(!W.checked) return head+card+area
+    + (isPC()?'<p class="legend">Teclado: <button class="linkb" id="wrkb">'+(REC.sysKb?'uso mi teclado ruso (cambiar)':'la app convierte con '+(KBMODE==="fon"?'el fonético':'ЙЦУКЕН')+' (cambiar)')+'</button></p>':'')
+    + '<div class="nav"><button id="wrcheck" class="pri">Revisar</button><button id="wrskip">Saltar esta</button></div>';
+  var chk=W.chk, hard=chk.issues.filter(function(x){return !x.soft;}), soft=chk.issues.filter(function(x){return x.soft;});
+  var verdict = !hard.length ? '<div class="verdict ok"><b>Bien escrito.</b> '+(soft.length?soft.map(function(x){return esc(x.m);}).join(" "):'')+'</div>'
+    : '<div class="verdict"><b>Revisa esto:</b><ul class="wiss">'+chk.issues.map(function(x){ return '<li>'+esc(x.m)+'</li>'; }).join("")+'</ul>'
+      + (chk.fixable?'<button id="wrfix" class="linkb">Cambiar las letras latinas por rusas</button>':'')+'</div>';
+  return head+card
+    + '<div class="wmine"><small>Tu frase</small><p>'+esc(W.cur)+'</p>'+spkBtn(W.cur,"Oír lo que he escrito",0.8,"sm")+'</div>'
+    + verdict
+    + '<div class="wmodel"><small>Así lo diría un nativo</small><p>'+esc(st.m)+'</p><span>'+esc(st.e)+'</span>'+spkBtn(st.m,"Oír",0.8,"sm")+'</div>'
+    + '<p class="legend">'+esc(st.tip)+'</p>'
+    + '<div class="nav"><button id="wrnext" class="pri">'+(W.i+1<task.st.length?'Siguiente frase':'Ver mi texto')+'</button><button id="wredit">Corregir</button></div>';
+}
+function wrInsert(el, ch){
+  var a=el.selectionStart, b=el.selectionEnd; el.setRangeText(ch,a,b,"end"); S.wr.cur=el.value;
+}
+function wireEscritura(a){
+  a.querySelectorAll("[data-wr]").forEach(function(b){ b.onclick=function(){ S.wr={k:parseInt(b.dataset.wr,10), i:0, lines:[], cur:"", checked:false}; go("escritura"); }; });
+  var ta=a.querySelector("#wrin");
+  if(ta){
+    ta.oninput=function(){ S.wr.cur=ta.value; };
+    ta.onkeydown=function(e){
+      if(!isPC() || REC.sysKb || e.ctrlKey || e.metaKey || e.altKey) return;
+      if(e.key==="Enter"){ e.preventDefault(); var c=a.querySelector("#wrcheck"); if(c) c.click(); return; }
+      if(KBMODE==="fon"){
+        var k=(e.key||"").toLowerCase(), prev=ta.value.charAt(ta.selectionStart-1).toLowerCase();
+        if(FON2[prev+k]){ e.preventDefault(); var up=ta.value.charAt(ta.selectionStart-1)!==prev; ta.setSelectionRange(ta.selectionStart-1,ta.selectionStart); wrInsert(ta, up?FON2[prev+k].toUpperCase():FON2[prev+k]); return; }
+        if(FON[k] && k.length===1){ e.preventDefault(); wrInsert(ta, e.shiftKey?FON[k].toUpperCase():FON[k]); }
+      } else if(e.code==="Slash"){ e.preventDefault(); wrInsert(ta, e.shiftKey?",":"."); }
+      else if(JCUKEN[e.code]){ e.preventDefault(); wrInsert(ta, e.shiftKey?JCUKEN[e.code].toUpperCase():JCUKEN[e.code]); }
+    };
+    if(!S.wr.checked) setTimeout(function(){ try{ ta.focus(); }catch(e){} },30);
+  }
+  var kb=a.querySelector("#wrkb"); if(kb) kb.onclick=function(){ REC.sysKb=!REC.sysKb; recSave(); render(); };
+  var ck=a.querySelector("#wrcheck"); if(ck) ck.onclick=function(){ var W=S.wr; W.cur=(a.querySelector("#wrin").value||"").trim(); if(!W.cur) return; W.chk=wCheck(W.cur, WRIT[W.k].st[W.i]); W.checked=true; render(); };
+  var fx=a.querySelector("#wrfix"); if(fx) fx.onclick=function(){ var W=S.wr; W.cur=wFixLatin(W.cur); W.chk=wCheck(W.cur, WRIT[W.k].st[W.i]); render(); };
+  var ed=a.querySelector("#wredit"); if(ed) ed.onclick=function(){ S.wr.checked=false; render(); };
+  var sk=a.querySelector("#wrskip"); if(sk) sk.onclick=function(){ var W=S.wr; W.lines[W.i]=""; W.i++; W.cur=""; W.checked=false; if(W.i>=WRIT[W.k].st.length) wrFinish(); render(); window.scrollTo(0,0); };
+  var nx=a.querySelector("#wrnext"); if(nx) nx.onclick=function(){ var W=S.wr; W.lines[W.i]=W.cur; W.i++; W.cur=""; W.checked=false; if(W.i>=WRIT[W.k].st.length) wrFinish(); render(); window.scrollTo(0,0); };
+  var wh=a.querySelector("#wrhome"); if(wh) wh.onclick=function(){ go("escribir"); };
+}
+function wrFinish(){
+  var W=S.wr, task=WRIT[W.k]; W.view="end";
+  var lines=W.lines.filter(Boolean);
+  if(lines.length){ (REC.writings=REC.writings||{})[task.id]={date:new Date().toLocaleDateString("es-ES"), lines:lines}; markActive(); recSave(); }
 }
 
 function viewHome(){
@@ -2179,6 +2338,7 @@ function viewAFrases(){
   return closedNote("frases")
     + head + '<h2 class="sec">Las '+UNITS.length+' unidades</h2>' + viewUnidades()
     + '<h2 class="sec">Para practicar más</h2><div class="mlist">'
+    + '<button class="mrow" data-go="escribir"><b>Escribir sobre ti</b><small>Escritura guiada frase a frase · preséntate, tu familia, tu día…</small></button>'
     + '<button class="mrow" data-go="frases"><b>Frases sueltas</b><small>Presentarte, preguntar, comprar, tu día…</small></button></div>';
 }
 function viewPaquete(){
@@ -2346,7 +2506,7 @@ function viewConsultar(){
 }
 function sideNav(){
   function it(m,label,extra,attr){
-    var on = S.mode===m || (m==="afrases"&&(S.mode==="unidad"||S.mode==="unidades")) || (m==="apalabras"&&S.mode==="paquete");
+    var on = S.mode===m || (m==="afrases"&&(S.mode==="unidad"||S.mode==="unidades")) || (m==="apalabras"&&S.mode==="paquete") || (m==="escribir"&&S.mode==="escritura");
     return '<button class="sbi'+(on?' on':'')+'" '+(attr||'data-go="'+m+'"')+'>'
       + '<span>'+esc(label)+'</span>'+(extra?'<span class="sbx">'+extra+'</span>':'')+'</button>';
   }
@@ -2360,6 +2520,7 @@ function sideNav(){
     + it("aletras","Letras",pill(Math.min(L,BLESS.length)+"/"+BLESS.length))
     + it("apalabras","Palabras",partOpen("palabras")?pill(wordsLearned()+"/"+A2.length):"")
     + it("afrases","Frases",partOpen("frases")?pill(unitsDone()+"/"+UNITS.length):"")
+    + it("escribir","Escribir",pill(Object.keys(REC.writings||{}).length+"/"+WRIT.length))
     + '<div class="sbh">Consultar</div>'
     + CONS.map(function(m){ return it(m, SECT[m].n); }).join("")
     + (unitsDone()>=SIM_OPEN?'<div class="sbh">Examen</div>'+it("sim","Simulacro"):'')
@@ -3675,6 +3836,8 @@ function render(){
   else if(S.mode==="paquete") body=viewPaquete();
   else if(S.mode==="nivel") body=viewNivel();
   else if(S.mode==="sync") body=viewSync();
+  else if(S.mode==="escribir") body=viewEscribir();
+  else if(S.mode==="escritura"){ if(!S.wr){ S.mode="escribir"; body=viewEscribir(); } else body=viewEscritura(); }
   else if(S.mode==="unidad") body=viewUnidad();
   else if(S.mode==="consultar") body=viewConsultar();
   else { S.mode="home"; body=viewHome(); }
@@ -3887,6 +4050,7 @@ function wire(){
     go("bloque"); };
   var dg=a.querySelector("#dgo"); if(dg) dg.onclick=function(){ dailyGo(); };
   wireSync(a);
+  wireEscritura(a);
   var ig=a.querySelector("#introgo"); if(ig) ig.onclick=function(){ var d0=S.blk.daily; (REC.introSeen=REC.introSeen||{})[S.blk.les]=1; recSave(); blkStart(); if(d0!=null) S.blk.daily=d0; render(); window.scrollTo(0,0); };
   var dg2=a.querySelector("#dgo2"); if(dg2) dg2.onclick=function(){ dailyGo(); };
   var at=a.querySelector("#audtest"); if(at) at.onclick=function(){ speak("Привет! Это русский язык.",0.85); REC.audioOk=1; recSave(); render(); };
