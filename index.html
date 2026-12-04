@@ -361,6 +361,8 @@
   .arow{display:flex;flex-direction:column;gap:2px} .arow b{font-size:15px} .arow small{font-size:13px;color:var(--dim)}
   .opts button.nolose{border-style:dashed;color:var(--dim)}
   .glyph.wordp{font-size:52px}
+  .synccode{width:100%;box-sizing:border-box;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical;word-break:break-all}
+  .soft.good b{color:var(--ok)}
   .glyph.nivl{font-size:72px;letter-spacing:.08em}
   .unk{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
   .unk .unkl{display:flex;flex-direction:column;align-items:center;min-width:64px;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
@@ -547,69 +549,6 @@ var A2 = [
 
 
 
-var SIGNS = [
- /* puertas y accesos */
- {w:"ВХОД",t:"vjot",m:"entrada",c:"acceso"},
- {w:"ВЫ́ХОД",t:"víjat",m:"salida",c:"acceso"},
- {w:"ЗАПАСНО́Й ВЫ́ХОД",t:"zapasnóy víjat",m:"salida de emergencia",c:"acceso"},
- {w:"ЭВАКУАЦИО́ННЫЙ ВЫ́ХОД",t:"evakuatsiónniy víjat",m:"salida de evacuación",c:"acceso"},
- {w:"НЕ ВХОДИ́ТЬ!",t:"nye vjadít",m:"no entrar",c:"acceso"},
- {w:"ВХОД ЗАПРЕЩЁН",t:"vjot zaprishchón",m:"entrada prohibida",c:"acceso"},
- {w:"ВХОД ВОСПРЕЩЁН",t:"vjot vasprishchón",m:"entrada prohibida (fórmula antigua)",c:"acceso"},
- {w:"ПОСТОРО́ННИМ ВХОД ЗАПРЕЩЁН",t:"pastarónnim vjot zaprishchón",m:"prohibida la entrada a personal ajeno",c:"acceso"},
- {w:"ОТ СЕБЯ́",t:"at sibyá",m:"empujar",c:"acceso"},
- {w:"НА СЕБЯ́",t:"na sibyá",m:"tirar",c:"acceso"},
- {w:"ЗАКРЫ́ТО",t:"zakríta",m:"cerrado",c:"acceso"},
- {w:"ОТКРЫ́ТО",t:"atkríta",m:"abierto",c:"acceso"},
- /* advertencia y seguridad */
- {w:"ОСТОРО́ЖНО!",t:"astarózhna",m:"¡atención! ¡cuidado!",c:"aviso"},
- {w:"ВНИМА́НИЕ",t:"vnimánie",m:"atención",c:"aviso"},
- {w:"ОПА́СНО",t:"apásna",m:"peligro",c:"aviso"},
- {w:"ОГНЕОПА́СНО",t:"agnyeapásna",m:"inflamable",c:"aviso"},
- {w:"ВЗРЫВООПА́СНО",t:"vzrivaapásna",m:"riesgo de explosión",c:"aviso"},
- {w:"НЕ КУРИ́ТЬ!",t:"nye kurít",m:"no fumar",c:"aviso"},
- {w:"ЭЛЕКТРИ́ЧЕСКОЕ НАПРЯЖЕ́НИЕ",t:"eliktríchiskaye napryazhénie",m:"tensión eléctrica",c:"aviso"},
- {w:"ЯДОВИ́ТЫЕ ВЕЩЕСТВА́",t:"yadavítiye vishchistvá",m:"sustancias tóxicas",c:"aviso"},
- {w:"Е́ДКИЕ ВЕЩЕСТВА́",t:"yétkiye vishchistvá",m:"sustancias corrosivas",c:"aviso"},
- {w:"ЛЕГКОВОСПЛАМЕНЯ́ЮЩИЕСЯ ВЕЩЕСТВА́",t:"lijkavasplaminyáyushchiesya vishchistvá",m:"sustancias fácilmente inflamables",c:"aviso"},
- {w:"ОСТОРО́ЖНО, СКО́ЛЬЗКО",t:"astarózhna, skólska",m:"cuidado, resbaladizo",c:"aviso"},
- {w:"ОСТОРО́ЖНО, ОКРА́ШЕНО!",t:"astarózhna, akráshina",m:"cuidado, recién pintado",c:"aviso"},
- {w:"ОСТОРО́ЖНО, ДВЕ́РИ ЗАКРЫВА́ЮТСЯ!",t:"astarózhna, dvyéri zakriváyutsya",m:"cuidado, las puertas se cierran",c:"aviso"},
- {w:"ПРИ ПОЖА́РЕ ЗВОНИ́ТЬ 101",t:"pri pazháre zvanít sto adín",m:"en caso de incendio, llamar al 101",c:"aviso"},
- {w:"РАЗБИ́ТЬ СТЕКЛО́",t:"razbít stikló",m:"romper el cristal",c:"aviso"},
- {w:"НЕ СОРИ́ТЬ",t:"nye sarít",m:"no tirar basura",c:"aviso"},
- {w:"ПО ГАЗО́НАМ НЕ ХОДИ́ТЬ",t:"pa gazónam nye jadít",m:"no pisar el césped",c:"aviso"},
- /* ciudad, tiendas y horarios */
- {w:"КА́ССА",t:"kássa",m:"caja (para pagar)",c:"ciudad"},
- {w:"АПТЕ́КА",t:"aptyéka",m:"farmacia",c:"ciudad"},
- {w:"ПРОДУ́КТЫ",t:"pradúkti",m:"alimentación (tienda)",c:"ciudad"},
- {w:"ХЛЕБ",t:"jlep",m:"pan, panadería",c:"ciudad"},
- {w:"БАНК",t:"bank",m:"banco",c:"ciudad"},
- {w:"ПО́ЧТА",t:"póchta",m:"correos",c:"ciudad"},
- {w:"МЕТРО́",t:"mitró",m:"metro",c:"ciudad"},
- {w:"ТУАЛЕ́Т",t:"tualyét",m:"aseos",c:"ciudad"},
- {w:"М",t:"em",m:"hombres (de мужской)",c:"ciudad"},
- {w:"Ж",t:"zhe",m:"mujeres (de женский)",c:"ciudad"},
- {w:"КАФЕ́",t:"kafé",m:"cafetería",c:"ciudad"},
- {w:"РЕСТОРА́Н",t:"ristarán",m:"restaurante",c:"ciudad"},
- {w:"ГОСТИ́НИЦА",t:"gastínitsa",m:"hotel",c:"ciudad"},
- {w:"БОЛЬНИ́ЦА",t:"balnítsa",m:"hospital",c:"ciudad"},
- {w:"ПОЛИ́ЦИЯ",t:"palítsiya",m:"policía",c:"ciudad"},
- {w:"ТАКСИ́",t:"taksí",m:"taxi",c:"ciudad"},
- {w:"ВОКЗА́Л",t:"vagzál",m:"estación de tren",c:"ciudad"},
- {w:"АЭРОПО́РТ",t:"aerapórt",m:"aeropuerto",c:"ciudad"},
- {w:"ОСТАНО́ВКА",t:"astanófka",m:"parada (de autobús)",c:"ciudad"},
- {w:"ПЕРЕРЫ́В",t:"pirirív",m:"pausa, cerrado por descanso",c:"tienda"},
- {w:"РЕЖИ́М РАБО́ТЫ",t:"rizhím rabóti",m:"horario de apertura",c:"tienda"},
- {w:"ВЫХОДНО́Й",t:"vijadnóy",m:"día de cierre, festivo",c:"tienda"},
- {w:"СКИ́ДКИ",t:"skítki",m:"descuentos, rebajas",c:"tienda"},
- {w:"ЦЕНА́",t:"tsiná",m:"precio",c:"tienda"},
- {w:"БИЛЕ́ТЫ",t:"bilyéti",m:"billetes, entradas",c:"tienda"},
- {w:"ОБМЕ́Н ВАЛЮ́ТЫ",t:"abmyén valyúti",m:"cambio de divisas",c:"tienda"},
- {w:"СВОБО́ДНО",t:"svabódna",m:"libre",c:"tienda"},
- {w:"ЗА́НЯТО",t:"zániata",m:"ocupado",c:"tienda"},
- {w:"СДА́ЧИ НЕТ",t:"zdáchi nyet",m:"no hay cambio",c:"tienda"}
-];
 
 var NUMS = [
  {n:0,w:"ноль",t:"nol"},{n:1,w:"оди́н",t:"adín"},{n:2,w:"два",t:"dva"},{n:3,w:"три",t:"tri"},
@@ -1254,56 +1193,6 @@ function viewPalabras(){
     + wordQuiz(pool,"a2:"+S.theme);
 }
 
-/* ---------- 6. RÓTULOS ---------- */
-var SCATS=[{k:"todas",n:"Todos"},{k:"ciudad",n:"Ciudad"},{k:"tienda",n:"Tiendas y horarios"},
- {k:"acceso",n:"Accesos"},{k:"aviso",n:"Avisos"}];
-function signPool(){ return S.scat==="todas"?SIGNS.slice():SIGNS.filter(function(x){return x.c===S.scat;}); }
-function ensureSign(label,pool){
-  if(S.g && S.g.label===label) return;
-  var t=pool[Math.floor(Math.random()*pool.length)];
-  var o=shuffle(pool.filter(function(z){return z.w!==t.w;})).slice(0,3);
-  if(o.length<3) o=shuffle(SIGNS.filter(function(z){return z.w!==t.w;})).slice(0,3);
-  S.g={label:label, target:t, opts:shuffle([t].concat(o)), answered:null};
-}
-function viewRotulos(){
-  var bar='<div class="filters">'+SCATS.map(function(c){
-    return '<button data-sc="'+c.k+'" aria-pressed="'+(S.scat===c.k)+'">'+c.n+'</button>';}).join("")+'</div>';
-  var pool=signPool();
-  if(pool.length<4) return bar+'<p class="empty">Sin rótulos en esta categoría.</p>';
-  var ru2es=(S.gdir!=="es2ru");
-  var dbar='<div class="dirs">'
-    + '<button data-gd="ru2es" aria-pressed="'+ru2es+'">Leer</button>'
-    + '<button data-gd="es2ru" aria-pressed="'+(!ru2es)+'">Elegir</button></div>';
-  ensureSign("sg:"+S.scat+":"+(ru2es?"r":"e"), pool);
-  var q=S.g, w=q.target;
-  var opts=q.opts.map(function(o){
-    var cls=ru2es?"sm":"ru";
-    if(q.answered){ if(o.w===w.w) cls+=" ok"; else if(o.w===q.answered) cls+=" bad"; }
-    var txt=ru2es?esc(o.m):esc(bare(o.w));
-    return '<button data-sign="'+esc(o.w)+'" class="'+cls+'"'+(q.answered?" disabled":"")+'>'+txt+'</button>';
-  }).join("");
-  var head = ru2es
-    ? '<p class="q">¿Qué dice este rótulo?</p><div class="wordcard'+sz(w.w,10,18)+'">'+esc(bare(w.w))+'</div>'
-      + spkBtn(w.w,"Oír el rótulo",0.85)
-    : '<p class="q">¿Cómo se rotula esto en ruso?</p><div class="es">'+esc(w.m)+'</div>';
-  var tail = q.answered
-    ? '<div class="verdict">'+(q.answered===w.w?'<b>Correcto.</b>':'<b>No.</b>')+'</div>'
-      + breakdown({w:w.w,t:w.t,m:w.m})
-      + '<div class="nav"><button id="ng" class="pri">Otro rótulo</button></div>'
-    : "";
-  return bar + dbar + '<div class="meta"><span>Rótulos y marcados</span><span>'+pool.length+'</span></div>'
-    + '<div class="card">'+head+'</div><div class="opts">'+opts+'</div>'+tail
-    + '<button class="ghost" id="tl">'+(S.showList?"Ocultar la lista":"Ver la lista completa")+'</button>'
-    + (S.showList?signTable(pool):"");
-}
-function signTable(pool){
-  return '<table><thead><tr><th>Rótulo</th><th>Lectura</th><th>Significado</th></tr></thead><tbody>'
-    + pool.map(function(x){
-        return '<tr><td class="pw">'+esc(bare(x.w))+'</td><td style="font-size:12.5px;color:var(--accent)">'
-          + esc(x.t)+'</td><td style="font-size:13px">'+esc(x.m)+'</td></tr>';}).join("")
-    + '</tbody></table>';
-}
-
 /* ---------- 7. NÚMEROS ---------- */
 function ensureNum(label){
   if(S.nm && S.nm.label===label) return;
@@ -1430,10 +1319,6 @@ function fmtT(ms){
   var s=Math.floor(ms/1000); var m=Math.floor(s/60); s=s%60;
   return m+":"+(s<10?"0":"")+s;
 }
-function labelOf(q,id){
-  for(var i=0;i<q.opts.length;i++) if(q.opts[i].id===id) return q.opts[i].txt;
-  return String(id);
-}
 
 /* ---------- 10. FRASES ---------- */
 var FCATS=[{k:"todas",n:"Todas"},{k:"pres",n:"Presentarte"},{k:"preg",n:"Preguntar"},
@@ -1557,7 +1442,7 @@ function viewFrases(){
 
 /* ================= SIMULACRO ================= */
 var SUBJ=[{k:"letras",n:"Letras"},{k:"a2",n:"Palabras A2"},
- {k:"rot",n:"Rótulos"},{k:"num",n:"Cifras"},{k:"fra",n:"Frases"}];
+ {k:"num",n:"Cifras"},{k:"fra",n:"Frases"}];
 var SIMN=[10,20,40,60], SIMS=[5,10,20,0];
 var SIMMODE=[{k:"tarjeta",n:"Tarjeta"},{k:"opciones",n:"Opciones"},{k:"escrita",n:"Escrita"}];
 
@@ -1570,10 +1455,7 @@ function simItems(sub){
   if(sub==="a2") return A2.map(function(x,i){
     return {id:"a"+i, s:"a2", ru:bare(x.w), type:bare(x.w), es:x.m, t:x.t, det:"", say:x.w, acc:x.w};
   });
-  if(sub==="rot") return SIGNS.map(function(x,i){
-    return {id:"r"+i, s:"rot", ru:bare(x.w), type:bare(x.w).replace(/[?!.,]/g,""), es:x.m, t:x.t,
-            det:"", say:x.w, acc:x.w};
-  });
+
   if(sub==="num") return NUMS.map(function(x,i){
     return {id:"n"+i, s:"num", ru:bare(x.w), type:bare(x.w), es:String(x.n), t:x.t, det:"", say:x.w, acc:x.w};
   });
@@ -1767,7 +1649,6 @@ var SECT={
   letras:{n:"Letras",k:"letras",kind:"prac"},
   palabras:{n:"Palabras A2",k:"a2",kind:"prac"},
   frases:{n:"Frases",k:"fra",kind:"prac"},
-  rotulos:{n:"Rótulos",k:"rot",kind:"prac"},
   numeros:{n:"Cifras",k:"num",kind:"prac"},
   alpha:{n:"Alfabeto",icon:"ti-abc",kind:"cons"},
   casos:{n:"Casos",icon:"ti-table",kind:"cons"},
@@ -1780,12 +1661,12 @@ var SECT={
   afrases:{n:"Frases",kind:"nav"},
   paquete:{n:"Palabras",kind:"nav"},
   nivel:{n:"Test de nivel",kind:"nav"},
+  sync:{n:"Pasar el progreso",kind:"nav"},
   unidad:{n:"Unidad",kind:"nav"},
-  practicar:{n:"Practicar",kind:"nav"},
   consultar:{n:"Consultar",kind:"nav"},
   bloque:{n:"Lectura",kind:"test"}
 };
-var PRAC=["letras","palabras","frases","rotulos","numeros"];
+var PRAC=["letras","palabras","frases","numeros"];
 var CONS=["alpha","casos","raices","comparar"];
 
 var REC={by:{}, err:{}, streak:0, last:null};
@@ -1840,14 +1721,6 @@ function rec(subj, ru, ok){
   if(REC.last!==t){ REC.streak = (REC.last===yesterday()) ? (REC.streak||0)+1 : 1; REC.last=t; }
   recSave();
 }
-function streakNow(){
-  if(!REC.last) return 0;
-  return (REC.last===today()||REC.last===yesterday()) ? (REC.streak||0) : 0;
-}
-function pctOf(subj){
-  var b=REC.by[subj]; if(!b) return null;
-  var n=b.r+b.w; return n? Math.round(b.r/n*100) : null;
-}
 
 /* ---- pase de hoy: 30 diapositivas cargadas con lo que más fallas ---- */
 function hoyItems(){
@@ -1878,6 +1751,99 @@ function hdr(mode){
 }
 
 /* ---- pantalla de inicio ---- */
+/* ================= PASAR EL PROGRESO ENTRE DISPOSITIVOS ================= */
+/* El código lleva tu progreso comprimido. Al pegarlo se UNE con el de este dispositivo: se queda con lo más avanzado de cada uno. */
+function b64urlFromBytes(u8){ var s=""; for(var i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function bytesFromB64url(t){ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; var s=atob(t), u=new Uint8Array(s.length); for(var i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; }
+function syncPayload(){ return JSON.stringify({v:1, at:new Date().toISOString(), rec:REC, stats:S.stats||{}, count:{a:S.asked||0, r:S.right||0}}); }
+function streamBytes(u8, stream){ return new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer().then(function(b){ return new Uint8Array(b); }); }
+function syncEncode(){
+  var raw=new TextEncoder().encode(syncPayload());
+  if(typeof CompressionStream!=="undefined"){
+    try{ return streamBytes(raw, new CompressionStream("deflate-raw")).then(function(z){ return "RUSO1."+b64urlFromBytes(z); }); }catch(e){}
+  }
+  return Promise.resolve("RUSO0."+b64urlFromBytes(raw));
+}
+function syncDecode(code){
+  code=String(code||"").replace(/\s+/g,"");
+  var m=/^RUSO([01])\.([A-Za-z0-9_-]+)$/.exec(code);
+  if(!m) return Promise.reject(new Error("formato"));
+  var bytes=bytesFromB64url(m[2]);
+  var p = m[1]==="1" ? streamBytes(bytes, new DecompressionStream("deflate-raw")) : Promise.resolve(bytes);
+  return p.then(function(u){ var o=JSON.parse(new TextDecoder().decode(u)); if(!o || o.v!==1 || !o.rec) throw new Error("contenido"); return o; });
+}
+function unionObj(a,b){ var o={}; [a||{},b||{}].forEach(function(x){ Object.keys(x).forEach(function(k){ if(x[k]) o[k]=x[k]; }); }); return o; }
+function mergeRec(a,b){
+  var r=JSON.parse(JSON.stringify(a||{})); b=b||{};
+  r.lv=Math.max(r.lv||0,b.lv||0);
+  r.les=Math.max(r.les||0,b.les||0);
+  r.unit=Math.max(r.unit||0,b.unit||0);
+  ["udone","pdone","introSeen","seenOpen"].forEach(function(k){ r[k]=unionObj(r[k],b[k]); });
+  r.forceW=!!(r.forceW||b.forceW); r.forceF=!!(r.forceF||b.forceF); r.audioOk=!!(r.audioOk||b.audioOk);
+  r.srs=r.srs||{}; Object.keys(b.srs||{}).forEach(function(w){
+    var x=r.srs[w], y=b.srs[w];
+    if(!x || (y.l||0)>(x.l||0) || ((y.l||0)===(x.l||0) && (y.b||0)>(x.b||0))) r.srs[w]=y; });
+  r.by=r.by||{}; Object.keys(b.by||{}).forEach(function(k){ var x=r.by[k]||{r:0,w:0}, y=b.by[k]; r.by[k]={r:Math.max(x.r||0,y.r||0), w:Math.max(x.w||0,y.w||0)}; });
+  r.err=r.err||{}; Object.keys(b.err||{}).forEach(function(k){ r.err[k]=Math.max(r.err[k]||0,b.err[k]||0); });
+  var days={}; (r.days||[]).concat(b.days||[]).forEach(function(d){ days[d]=1; });
+  r.days=Object.keys(days).sort(function(x,y){ var p=x.split("-").map(Number), q=y.split("-").map(Number); return (p[0]-q[0])||(p[1]-q[1])||(p[2]-q[2]); }).slice(-400);
+  if(!r.placed && b.placed) r.placed=b.placed;
+  if(b.blk && (!r.blk || (r.blk.date!==today() && b.blk.date===today()))) r.blk=b.blk;
+  if(b.plan && b.plan.date===today()){
+    if(!r.plan || r.plan.date!==today()) r.plan=b.plan;
+    else if(JSON.stringify(r.plan.steps)===JSON.stringify(b.plan.steps)) r.plan.done=unionObj(r.plan.done,b.plan.done);
+  }
+  var sw=(r.seenW||[]).concat(b.seenW||[]); r.seenW=sw.filter(function(x,i){ return sw.indexOf(x)===i; }).slice(-60);
+  if((b.last||"")>(r.last||"")){ r.last=b.last; r.streak=b.streak; }
+  r.writings=r.writings||{}; Object.keys(b.writings||{}).forEach(function(k){ if(!r.writings[k]) r.writings[k]=b.writings[k]; });
+  return r;
+}
+function mergeStats(a,b){ var o=JSON.parse(JSON.stringify(a||{})); Object.keys(b||{}).forEach(function(k){ var x=o[k]||{r:0,w:0}, y=b[k]; o[k]={r:Math.max(x.r||0,y.r||0), w:Math.max(x.w||0,y.w||0)}; }); return o; }
+function syncSummary(rec){
+  var u=Object.keys(rec.udone||{}).length, w=Object.keys(rec.srs||{}).length, l=Math.min(rec.les||0,BLESS.length);
+  return "Letras "+l+" de "+BLESS.length+" · "+u+" de "+UNITS.length+" unidades · "+w+" palabras y frases en tu repaso";
+}
+function syncApply(o){
+  REC=mergeRec(REC,o.rec); S.stats=mergeStats(S.stats,o.stats);
+  S.asked=Math.max(S.asked||0,(o.count||{}).a||0); S.right=Math.max(S.right||0,(o.count||{}).r||0);
+  REC.syncIn=new Date().toISOString(); recSave(); save();
+}
+function viewSync(){
+  var sy=S.sync||(S.sync={});
+  var out = sy.code
+    ? '<textarea id="synccode" class="synccode" readonly rows="4">'+esc(sy.code)+'</textarea>'
+      + '<div class="nav"><button id="synccopy" class="pri">'+(sy.copied?'Copiado ✓':'Copiar el código')+'</button>'
+      + (navigator.share?'<button id="syncshare">Compartir…</button>':'')+'</div>'
+      + '<p class="legend">'+(sy.copied?'Ya está en el portapapeles. ':'')+'Mándatelo al otro dispositivo: por WhatsApp, por correo, en una nota… Si el botón no copia, mantén pulsado el código y elige «Copiar».</p>'
+    : '<div class="nav"><button id="syncmake" class="pri">Crear mi código</button></div>';
+  var res = sy.msg ? '<div class="soft'+(sy.ok?' good':'')+'"><b>'+esc(sy.msg)+'</b>'+(sy.sum?'<p>'+esc(sy.sum)+'</p>':'')+'</div>' : '';
+  return '<p class="gp">El progreso se guarda en cada dispositivo por separado. Para llevarlo de uno a otro, crea aquí un código y pégalo en el otro. <b>No se pierde nada:</b> se unen los dos progresos y se queda lo más avanzado de cada uno.</p>'
+    + '<h2 class="sec">1 · En este dispositivo: enviar</h2>'
+    + '<p class="legend">Ahora aquí: '+esc(syncSummary(REC))+'.</p>' + out
+    + '<h2 class="sec">2 · En el otro: recibir</h2>'
+    + '<textarea id="syncin" class="synccode" rows="4" placeholder="Pega aquí el código que empieza por RUSO…">'+esc(sy.input||'')+'</textarea>'
+    + '<div class="nav"><button id="syncjoin">Unir el progreso</button></div>' + res
+    + '<p class="legend">Para que los dos queden iguales, hazlo en los dos sentidos: del móvil al PC y del PC al móvil. El código también te sirve de copia de seguridad: guárdalo en una nota.'
+    + (REC.syncIn?' Última vez que uniste un progreso: '+esc(new Date(REC.syncIn).toLocaleDateString("es-ES"))+'.':'')+'</p>';
+}
+function wireSync(a){
+  var mk=a.querySelector("#syncmake"); if(mk) mk.onclick=function(){ syncEncode().then(function(c){ S.sync.code=c; S.sync.copied=false; render(); }); };
+  var cp=a.querySelector("#synccopy"); if(cp) cp.onclick=function(){
+    var ta=a.querySelector("#synccode");
+    function done(){ S.sync.copied=true; render(); }
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(S.sync.code).then(done,function(){ ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} }); return; } }catch(e){}
+    ta.select(); try{ document.execCommand("copy"); done(); }catch(e){}
+  };
+  var sh=a.querySelector("#syncshare"); if(sh) sh.onclick=function(){ try{ navigator.share({title:"Progreso de ruso", text:S.sync.code}).catch(function(){}); }catch(e){} };
+  var inp=a.querySelector("#syncin"); if(inp) inp.oninput=function(){ S.sync.input=inp.value; };
+  var jn=a.querySelector("#syncjoin"); if(jn) jn.onclick=function(){
+    var v=(a.querySelector("#syncin").value||"").trim(); S.sync.input=v;
+    if(!v){ S.sync.ok=false; S.sync.msg="Primero pega el código del otro dispositivo."; S.sync.sum=""; render(); return; }
+    syncDecode(v).then(function(o){ syncApply(o); S.sync.ok=true; S.sync.msg="Progreso unido."; S.sync.sum="Ahora tienes: "+syncSummary(REC)+"."; S.sync.input=""; S.sync.code=null; render(); },
+      function(){ S.sync.ok=false; S.sync.msg="Ese código no se puede leer."; S.sync.sum="Comprueba que lo has pegado entero: empieza por RUSO y no tiene cortes."; render(); });
+  };
+}
+
 function viewHome(){
   var lv=levelNow();
   return '<div class="hometop"><span class="htitle">Entrenador de ruso</span><span class="lvl" title="Tu nivel según lo que has aprendido">Nivel '+esc(lv.k)+'</span></div>'
@@ -1887,7 +1853,6 @@ function viewHome(){
     + moreRows();
 }
 /* ================= UNIDADES A1/A2: APRENDER Y PRACTICAR ================= */
-function unitCur(){ return Math.min(REC.unit||0, UNITS.length-1); }
 function unitBuild(k){
   var u=UNITS[k], qs=[], mine={}; u.w.forEach(function(x){ mine[lw(x)]=1; mine["m:"+x.m]=1; });
   var others=allW().filter(function(x){ return !mine[lw(x)] && !mine["m:"+x.m]; });
@@ -2153,6 +2118,7 @@ function moreRows(){
   var u=unitsDone(), rows=[];
   rows.push('<button class="mrow" data-go="consultar"><b>Consultar</b><small>Alfabeto, casos, raíces y letras que se confunden</small></button>');
   if(u>=SIM_OPEN) rows.push('<button class="mrow" data-go="sim"><b>Simulacro de examen</b><small>Preguntas con tiempo de todo lo aprendido · 10 min</small></button>');
+  rows.push('<button class="mrow" data-go="sync"><b>Pasar el progreso a otro dispositivo</b><small>Del móvil al PC y al revés, sin perder nada</small></button>');
   rows.push('<button class="mrow" id="retest"><b>Repetir el test de nivel</b><small>Unos 4 minutos · las 33 letras y lo que ya sabes</small></button>');
   return '<h2 class="sec hsec">Más</h2><div class="mlist">'+rows.join("")+'</div>';
 }
@@ -2183,7 +2149,6 @@ function viewALetras(){
     + head + '<h2 class="sec">Las 8 lecciones</h2>' + list
     + '<h2 class="sec">Para practicar más</h2><div class="mlist">'
     + '<button class="mrow" data-go="letras"><b>Letras sueltas</b><small>Lee, elige o escribe una letra cada vez</small></button>'
-    + '<button class="mrow" data-go="rotulos"><b>Rótulos</b><small>Carteles de la calle: farmacia, caja, salida…</small></button>'
     + '<button class="mrow" data-go="alpha"><b>Alfabeto completo</b><small>Las 33 letras con su sonido</small></button>'
     + '<button class="mrow" id="reset0"><b>Volver a empezar la lectura</b><small>Desde la Lección 1. No se borra nada más.</small></button></div>'
     + (S.ask0?'<div class="reset0">¿Volver a la Lección 1 de lectura? Tus palabras, unidades y estadísticas se quedan.<div class="nav" style="margin-top:8px"><button id="reset0y" class="pri">Sí, empezar de 0</button><button id="reset0n">Cancelar</button></div></div>':'');
@@ -2379,13 +2344,6 @@ function viewConsultar(){
     return '<button class="ccard" data-go="'+m+'"><span class="ci">'+consIcon(m)+'</span>'+esc(SECT[m].n)+'</button>';
   }).join("")+'<button class="ccard" data-go="unidades"><span class="ci">А1</span>Teoría de las unidades</button></div>';
 }
-function lessonSteps(les){
-  var out=BLESS.map(function(l,i){
-    var cls = i<les?"done":(i===les?"cur":"");
-    return '<span class="lstep '+cls+'" title="'+esc(l.n)+'">'+(i<les?'\u2713':(i+1))+'</span>';
-  }).join('<span class="lline"></span>');
-  return '<div class="lsteps">'+out+'</div>';
-}
 function sideNav(){
   function it(m,label,extra,attr){
     var on = S.mode===m || (m==="afrases"&&(S.mode==="unidad"||S.mode==="unidades")) || (m==="apalabras"&&S.mode==="paquete");
@@ -2405,7 +2363,7 @@ function sideNav(){
     + '<div class="sbh">Consultar</div>'
     + CONS.map(function(m){ return it(m, SECT[m].n); }).join("")
     + (unitsDone()>=SIM_OPEN?'<div class="sbh">Examen</div>'+it("sim","Simulacro"):'')
-    + '<div class="sbh">Ajustes</div>'+it("_test","Repetir el test de nivel","",'id="sbtest"');
+    + '<div class="sbh">Ajustes</div>'+it("sync","Pasar el progreso")+it("_test","Repetir el test de nivel","",'id="sbtest"');
 }
 function consIcon(m){
   var map={alpha:"Аа",casos:"≣",raices:"⑂",comparar:"⇄"};
@@ -3707,7 +3665,6 @@ function render(){
   else if(S.mode==="alpha") body=viewAlpha();
   else if(S.mode==="letras") body=viewLetras();
   else if(S.mode==="palabras") body=viewPalabras();
-  else if(S.mode==="rotulos") body=viewRotulos();
   else if(S.mode==="numeros") body=viewNumeros();
   else if(S.mode==="raices") body=viewRaices();
   else if(S.mode==="frases") body=viewFrases();
@@ -3717,6 +3674,7 @@ function render(){
   else if(S.mode==="afrases"){ body=viewAFrases(); if(partOpen("frases")){ (REC.seenOpen=REC.seenOpen||{}).frases=1; } }
   else if(S.mode==="paquete") body=viewPaquete();
   else if(S.mode==="nivel") body=viewNivel();
+  else if(S.mode==="sync") body=viewSync();
   else if(S.mode==="unidad") body=viewUnidad();
   else if(S.mode==="consultar") body=viewConsultar();
   else { S.mode="home"; body=viewHome(); }
@@ -3783,13 +3741,8 @@ function wire(){
     }; });
   a.querySelectorAll('[data-gd]').forEach(function(b){
     b.onclick=function(){ S.gdir=b.dataset.gd; S.g=null; render(); }; });
-  a.querySelectorAll('[data-sc]').forEach(function(b){
-    b.onclick=function(){ S.scat=b.dataset.sc; S.g=null; render(); }; });
   a.querySelectorAll('[data-nd]').forEach(function(b){
     b.onclick=function(){ S.ndir=b.dataset.nd; S.nm=null; render(); }; });
-  a.querySelectorAll('[data-sign]').forEach(function(b){
-    b.onclick=function(){ if(S.g.answered) return; S.g.answered=b.dataset.sign;
-      rec("rot", S.g.target.w, S.g.answered===S.g.target.w); render(); }; });
   a.querySelectorAll('[data-nom]').forEach(function(b){
     b.onclick=function(){ if(S.nm.answered) return; S.nm.answered=b.dataset.nom;
       rec("num", S.nm.target.k, S.nm.answered===S.nm.target.k); render(); }; });
@@ -3933,6 +3886,7 @@ function wire(){
     var pl=planToday(), nx=planNext(pl); if(nx>=0 && pl.steps[nx].t==="unit" && pl.steps[nx].k===(S.u||0)) S.blk.daily=nx;
     go("bloque"); };
   var dg=a.querySelector("#dgo"); if(dg) dg.onclick=function(){ dailyGo(); };
+  wireSync(a);
   var ig=a.querySelector("#introgo"); if(ig) ig.onclick=function(){ var d0=S.blk.daily; (REC.introSeen=REC.introSeen||{})[S.blk.les]=1; recSave(); blkStart(); if(d0!=null) S.blk.daily=d0; render(); window.scrollTo(0,0); };
   var dg2=a.querySelector("#dgo2"); if(dg2) dg2.onclick=function(){ dailyGo(); };
   var at=a.querySelector("#audtest"); if(at) at.onclick=function(){ speak("Привет! Это русский язык.",0.85); REC.audioOk=1; recSave(); render(); };
