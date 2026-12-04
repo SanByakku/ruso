@@ -372,6 +372,47 @@
   .wmodel{border-color:var(--accent)} .wmodel span{display:block;color:var(--dim);font-size:14px;margin-bottom:6px}
   .wiss{margin:6px 0 4px;padding-left:20px} .wiss li{margin:3px 0}
   .verdict.ok b{color:var(--ok)}
+  /* ---- look «tracker»: cabecera centrada, tarjeta grande, rejilla y barra de pestañas ---- */
+  .hometop{display:block;position:relative;text-align:center;margin:0 -14px 18px;padding:28px 14px 18px;border-bottom:1px solid var(--line)}
+  .hometop .lvl{margin-left:6px;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);letter-spacing:0}
+  .htitle{font-size:27px;font-weight:850;letter-spacing:-.01em;text-transform:uppercase;line-height:1.1}
+  .hsub{font-size:14px;color:var(--dim);margin-top:4px;letter-spacing:.04em}
+  .hero{background:color-mix(in srgb,var(--accent) 13%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);border-radius:26px;padding:30px 18px 18px;text-align:center;margin-bottom:14px}
+  .hero .hoyk{font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .hero .hoyt{font-size:clamp(28px,8.6vw,40px);font-weight:900;letter-spacing:.01em;text-transform:uppercase;color:var(--accent);line-height:1.05;margin:12px 0 10px;text-wrap:balance}
+  .hero .dsub{font-size:14px;color:var(--dim);margin:0 0 20px;letter-spacing:.02em}
+  .hero button.wide{display:inline-block;width:auto;min-width:66%;padding:15px 30px;border-radius:18px;font-size:18px;font-weight:800;margin:0 auto 22px}
+  .hero .ddone{margin:0 0 12px}
+  .hero .dbar{max-width:200px;margin:0 auto 14px}
+  .hero .dsteps{text-align:left;border-top:1px solid color-mix(in srgb,var(--accent) 22%,transparent);margin-top:4px}
+  .hero .drow{border-top:1px solid color-mix(in srgb,var(--accent) 14%,transparent)} .hero .drow:first-child{border-top:0}
+  .hero .dphase{font-size:12.5px;color:var(--dim);margin-top:8px}
+  .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:168px;padding:20px 12px 16px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;text-align:center;cursor:pointer}
+  .tile .ttl{font-size:21px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+  .tile .tst{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tile .pbar{width:56%;margin:2px 0 4px}
+  .tile .tln{font-size:12.5px;color:var(--dim);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .tile .ppct{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tile .tnew{margin-bottom:-2px}
+  .tile.closed .ttl,.tile.closed .tst{color:var(--dim)}
+  .tile.tpract .ttl{color:var(--accent)}
+  .stat{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--dim);font:inherit;font-size:15px;text-align:left;cursor:pointer;margin-bottom:6px}
+  .stat b{font-size:28px;color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
+  .tabbar{display:none}
+  @media (max-width:959px){
+    .main.hastab{padding-bottom:84px}
+    .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;justify-content:center;gap:0;
+      padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+      background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+    .tabbar button{flex:1;max-width:118px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;border:0;background:none;color:var(--dim);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .tabbar button.on{color:var(--accent)}
+    #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+    .hometop{padding-top:calc(28px + env(safe-area-inset-top))}
+    .homemore{display:none}
+  }
+
   .rtext{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin-bottom:10px}
   .rs{margin:0 0 10px;font-size:21px;line-height:1.7} .rs:last-child{margin:0} .rs small{display:block;font-size:14px;line-height:1.4;color:var(--dim)}
   .tok{all:unset;cursor:pointer;border-radius:6px;padding:0 1px;-webkit-tap-highlight-color:transparent;border-bottom:1px dotted var(--track)}
@@ -1900,6 +1941,8 @@ var SECT={
   sync:{n:"Pasar el progreso",kind:"nav"},
   escribir:{n:"Escribir",kind:"nav"},
   practicar:{n:"Practicar",kind:"nav"},
+  aprender:{n:"Aprender",kind:"nav"},
+  mas:{n:"Más",kind:"nav"},
   lecturas:{n:"Lecturas",kind:"nav"},
   lectura:{n:"Lectura",kind:"nav"},
   dialogos:{n:"Diálogos",kind:"nav"},
@@ -2693,13 +2736,35 @@ function wirePracticar(a){
 }
 
 function viewHome(){
-  var lv=levelNow();
-  return '<div class="hometop"><span class="htitle">Entrenador de ruso</span><span class="lvl" title="Tu nivel según lo que has aprendido">Nivel '+esc(lv.k)+'</span></div>'
+  var lv=levelNow(), nv=Object.keys(REC.srs||{}).length;
+  return '<div class="hometop"><div class="htitle">Entrenador de ruso</div><div class="hsub"><span lang="ru">Русский язык</span> <span class="lvl" title="Tu nivel según lo que has aprendido">Nivel '+esc(lv.k)+'</span></div></div>'
     + audioRow() + dailyCard()
-    + '<h2 class="sec hsec">Aprendizaje</h2><p class="legend hleg">Elige tú qué trabajar. Cada parte avanza por su cuenta.</p>'
-    + '<div class="plist">'+partRow("letras")+partRow("palabras")+partRow("frases")+'</div>'
-    + '<h2 class="sec hsec">Practicar</h2><div class="mlist">'+practRows()+'</div>'
-    + moreRows();
+    + '<div class="tgrid">'+partRow("letras")+partRow("palabras")+partRow("frases")+practTile()+'</div>'
+    + '<button class="stat" data-go="apalabras"><span>Vocabulario · palabras que ya has visto</span><b>'+nv+'</b></button>'
+    + '<div class="homemore">'+moreRows()+'</div>';
+}
+function practTile(){
+  var fd=fDue().length, nr=Object.keys(REC.reads||{}).length, nd=Object.keys(REC.dialogs||{}).length;
+  return '<button class="tile tpract" data-go="practicar"><span class="ttl">Practicar</span>'
+    + '<span class="tst">'+(fd?plural(fd,"frase","frases")+' para repasar':(nr+nd)+' de '+(READS.length+DIALS.length)+' hechos')+'</span>'
+    + '<span class="tln">Lecturas, diálogos, escribir y lectura rápida</span></button>';
+}
+function viewAprender(){ return '<p class="gp">Elige tú qué trabajar. Cada parte avanza por su cuenta.</p><div class="plist">'+partRow("letras")+partRow("palabras")+partRow("frases")+'</div>'; }
+function viewMas(){ return moreRows(); }
+var TAB_OF={home:"home",aprender:"aprender",aletras:"aprender",apalabras:"aprender",afrases:"aprender",paquete:"aprender",unidad:"aprender",
+  practicar:"practicar",lecturas:"practicar",lectura:"practicar",dialogos:"practicar",escribir:"practicar",
+  consultar:"consultar",alpha:"consultar",casos:"consultar",comparar:"consultar",raices:"consultar",numeros:"consultar",mas:"mas",sync:"mas"};
+var TAB_IC={
+  home:'<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
+  aprender:'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6.5c2.5-2 5.5-2 8-1V19c-2.5-1-5.5-1-8 1-2.5-2-5.5-2-8-1z"/><path d="M12 6.5V20"/>',
+  practicar:'<path d="M5 19.5 15.5 9l-2.5-2.5L2.5 17v2.5z" transform="translate(2 -1)"/><path d="M14.5 5.5l3 3" transform="translate(2 -1)"/>',
+  consultar:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+  mas:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>'};
+function tabBar(){
+  var cur=TAB_OF[S.mode]; if(!cur) return '';
+  var T=[["home","Inicio"],["aprender","Aprender"],["practicar","Practicar"],["consultar","Consultar"],["mas","Más"]];
+  return '<nav class="tabbar" aria-label="Secciones">'+T.map(function(t){
+    return '<button data-go="'+t[0]+'"'+(cur===t[0]?' class="on" aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+TAB_IC[t[0]]+'</svg><span>'+t[1]+'</span></button>'; }).join("")+'</nav>';
 }
 /* ================= UNIDADES A1/A2: APRENDER Y PRACTICAR ================= */
 function unitBuild(k){
@@ -2938,13 +3003,15 @@ function dailyCard(){
   }).join("");
   var btn = nx<0
     ? '<p class="ddone">Lección de hoy hecha. Mañana tendrás otra.</p><button id="dgo" class="wide">Repaso extra (3 min)</button>'
-    : '<button id="dgo" class="pri wide">'+(n===0?'Empezar · '+tot+' min':'Seguir con el paso '+(nx+1)+' · '+left+' min')+'</button>';
-  return '<section class="hoy daily" aria-label="Lección diaria">'
-    + '<div class="hoyk">'+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]+'</div>'
-    + '<div class="hoyt">Lección diaria</div>'
-    + '<div class="dsub">'+esc(PHASE_TXT[p.ph])+' · '+n+' de '+p.steps.length+' hechos</div>'
+    : '<button id="dgo" class="pri wide">'+(n===0?'Empezar · '+tot+' min':'Seguir · '+left+' min')+'</button>';
+  var big = nx<0 ? 'Hecha' : stepInfo(p.steps[nx]).n;
+  return '<section class="hoy daily hero" aria-label="Lección diaria">'
+    + '<div class="hoyk">'+(nx<0?'Hoy':'Hoy toca')+'</div>'
+    + '<div class="hoyt">'+esc(big)+'</div>'
+    + '<div class="dsub">Lección diaria · '+DIAS[d.getDay()]+' '+d.getDate()+' · '+n+' de '+p.steps.length+' hechos</div>'
+    + btn
     + '<div class="dbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+p.steps.length+'" aria-valuenow="'+n+'"><div style="width:'+(n/p.steps.length*100)+'%"></div></div>'
-    + rows + btn + '</section>';
+    + '<div class="dsteps">'+rows+'</div><div class="dphase">'+esc(PHASE_TXT[p.ph])+'</div></section>';
 }
 function partRow(k){
   var L=lettersDone(), open=partOpen(k), pct, title, line, ic;
@@ -2961,6 +3028,14 @@ function partRow(k){
       : nu>=UNITS.length ? "Las "+UNITS.length+" unidades aprendidas"
       : (u===0?"Unidad 1: ":u+" de "+UNITS.length+" unidades · siguiente: ")+UNITS[nu].n.replace(/:.*/,"")+" · 7 min"; }
   var isNew = open && k!=="letras" && !(REC.seenOpen||{})[k];
+  if(S.mode==="home"){
+    var st = k==="letras" ? Math.min(L,BLESS.length)+' / '+BLESS.length+' lecciones'
+      : k==="palabras" ? wordsLearned()+' / '+A2.length+' palabras' : unitsDone()+' / '+UNITS.length+' unidades';
+    return '<button class="prow tile'+(open?'':' closed')+'" data-go="a'+k+'">'+(isNew?'<i class="tag nw tnew">Nuevo</i>':'')
+      + '<span class="ttl">'+title+'</span><span class="tst">'+st+'</span>'
+      + '<span class="pbar"><span style="width:'+Math.round(pct*100)+'%"></span></span>'
+      + '<span class="tln">'+esc(line)+'</span><span class="ppct">'+Math.round(pct*100)+' %</span></button>';
+  }
   return '<button class="prow'+(open?'':' closed')+'" data-go="a'+k+'"><span class="pic">'+ic+'</span>'
     + '<span class="ptx"><b>'+title+(isNew?' <i class="tag nw">Nuevo</i>':'')+'</b><small>'+esc(line)+'</small>'
     + '<span class="pbar"><span style="width:'+Math.round(pct*100)+'%"></span></span></span>'
@@ -4535,6 +4610,8 @@ function render(){
   else if(S.mode==="sync") body=viewSync();
   else if(S.mode==="escribir") body=viewEscribir();
   else if(S.mode==="practicar") body=viewPracticar();
+  else if(S.mode==="aprender") body=viewAprender();
+  else if(S.mode==="mas") body=viewMas();
   else if(S.mode==="lecturas") body=viewLecturas();
   else if(S.mode==="lectura"){ if(!S.rd){ S.mode="lecturas"; body=viewLecturas(); } else body=viewLectura(); }
   else if(S.mode==="dialogos") body=viewDialogos();
@@ -4546,7 +4623,7 @@ function render(){
   else { S.mode="home"; body=viewHome(); }
   var quiz = /class="opts"|class="kb"|id="nat"|class="inp/.test(body);
   a.innerHTML = '<div class="shell"><aside class="side" aria-label="Secciones">'+sideNav()+'</aside>'
-    + '<main class="main'+(quiz?' quiz':'')+'">'+(S.mode==="home"||(S.mode==="nivel"&&!REC.placed) ? "" : hdr(S.mode)) + body + '</main></div>';
+    + '<main class="main'+(quiz?' quiz':'')+(TAB_OF[S.mode]?' hastab':'')+'">'+(S.mode==="home"||(S.mode==="nivel"&&!REC.placed) ? "" : hdr(S.mode)) + body + '</main></div>' + tabBar();
   a.classList.toggle("natmode", useNative());
   if(S.mode!=="examen") stopTimer();
   if(S.mode!=="sim") simStop();
