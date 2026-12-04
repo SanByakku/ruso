@@ -322,6 +322,13 @@
   .card.dir-re{border-top:4px solid var(--accent)} .card.dir-er{border-top:4px solid var(--ok)}
   .dirtag{margin-left:8px;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;border:1px solid var(--line)}
   .dirtag.re{color:var(--accent);border-color:var(--accent)} .dirtag.er{color:var(--ok);border-color:var(--ok)}
+  /* objetivos táctiles cómodos en pantallas de dedo */
+  @media (pointer:coarse){
+    .filters button{min-height:38px;padding-left:14px;padding-right:14px}
+    .spk{min-height:38px} .spk.sm{min-height:36px;min-width:44px}
+    .hdr .back{min-height:38px}
+    .daily .linkb{display:inline-block;padding:10px 0;min-height:38px}
+  }
 </style>
 </head>
 <body>
@@ -486,156 +493,7 @@ var A2 = [
  {w:"я",t:"ya",m:"yo",th:"basico"}
 ];
 
-var MIL = [
- {w:"маши́на",t:"ma-SHÍ-na",m:"vehículo, máquina",c:"mil",ap:"BMD, BMP, KShM, BREM, RKhM, BRDM, BRM"},
- {w:"ста́нция",t:"STÁN-tsi-ya",m:"estación",c:"mil",ap:"SNAR, ZS, R-xxx"},
- {w:"пункт",t:"punkt",m:"puesto",c:"mil",ap:"PRP"},
- {w:"ко́мплекс",t:"KÓM-pliks",m:"complejo, sistema",c:"mil",ap:"9K123"},
- {w:"устано́вка",t:"us-ta-NÓF-ka",m:"montaje, instalación",c:"mil",ap:"9P, ZSU"},
- {w:"объе́кт",t:"ab-YÉKT",m:"objeto (índice de fábrica)",c:"mil",ap:"Objeto 925, 926, 767"},
- {w:"боева́я",t:"ba-i-VÁ-ya",m:"de combate",c:"mil",ap:"BMD, BMP, BRM"},
- {w:"пехо́ты",t:"pi-JÓ-ti",m:"de infantería",c:"mil",ap:"BMP"},
- {w:"деса́нта",t:"di-SÁN-ta",m:"de desembarco aéreo",c:"mil",ap:"BMD, BTR-D, BREM-D, BTR-RD, BTR-ZD"},
- {w:"авиадеса́нтная",t:"a-vi-a-di-SÁNT-na-ya",m:"aerotransportada",c:"mil",ap:"R-440-ODB"},
- {w:"во́йсками",t:"VOY-ska-mi",m:"de tropas",c:"mil",ap:"ASUV"},
- {w:"танк",t:"tank",m:"carro de combate",c:"mil",ap:"T-54, T-62, T-72, T-80, T-90, T-14"},
- {w:"та́нковый",t:"TÁN-ka-viy",m:"de carro",c:"mil",ap:"MTU"},
- {w:"броня́",t:"bra-NYÁ",m:"blindaje",c:"mil",ap:"raíz de BTR, BREM, BRM…"},
- {w:"бро́не-",t:"BRÓ-ne",m:"blindado (prefijo)",c:"mil",ap:"BTR, BRDM"},
- {w:"брониро́ванная",t:"bra-NÍ-ra-van-na-ya",m:"blindada",c:"mil",ap:"BREM, BRM"},
- {w:"бронеба́за",t:"bra-ne-BÁ-za",m:"base blindada",c:"mil",ap:"R-440-ODB"},
- {w:"транспортёр",t:"trans-par-TYÓR",m:"transportador",c:"mil",ap:"BTR, MT-LB"},
- {w:"тяга́ч",t:"ti-GÁCH",m:"tractor, remolcador",c:"mil",ap:"MT-LB"},
- {w:"лёгкий",t:"LYÓJ-kiy",m:"ligero",c:"mil",ap:"MT-LB"},
- {w:"многоцелево́й",t:"mna-ga-tse-li-VÓY",m:"multiusos",c:"mil",ap:"MT-LB"},
- {w:"универса́льный",t:"u-ni-vir-SÁL-niy",m:"universal",c:"mil",ap:"MT-LBu, UNSh"},
- {w:"унифици́рованное",t:"u-ni-fi-TSÍ-ra-van-na-ye",m:"unificado",c:"mil",ap:"UNSh"},
- {w:"шасси́",t:"shas-SÍ",m:"chasis",c:"mil",ap:"UNSh, K1Sh1"},
- {w:"ку́зов",t:"KÚ-zaf",m:"caja, carrocería",c:"mil",ap:"K1Sh1 (sin confirmar)"},
- {w:"гу́сеничный",t:"GÚ-si-nich-niy",m:"de cadenas",c:"mil",ap:"GMZ"},
- {w:"колёсный",t:"ka-LYÓS-niy",m:"de ruedas",c:"mil",ap:"BREM-K"},
- {w:"пла́вающий",t:"PLÁ-va-yu-shchiy",m:"anfibio, flotante",c:"mil",ap:"descripciones"},
- {w:"кома́ндно-",t:"ka-MÁND-na",m:"de mando",c:"mil",ap:"KShM, BMP-1KSh, BMD-1KSh"},
- {w:"команди́рская",t:"ka-man-DÍR-ska-ya",m:"del jefe, de mando",c:"mil",ap:"RKhM-K, BTR-80K"},
- {w:"шта́бная",t:"SHTÁB-na-ya",m:"de estado mayor",c:"mil",ap:"KShM, KSh"},
- {w:"управле́ния",t:"up-rav-LYÉ-ni-ya",m:"de mando, de dirección",c:"mil",ap:"ASUV, MUB"},
- {w:"автоматизи́рованная",t:"af-ta-ma-ti-ZÍ-ra-van-na-ya",m:"automatizada",c:"mil",ap:"ASUV"},
- {w:"систе́ма",t:"sis-TYÉ-ma",m:"sistema",c:"mil",ap:"ASUV"},
- {w:"радиоста́нция",t:"ra-di-a-STÁN-tsi-ya",m:"estación de radio",c:"mil",ap:"R-145, R-149, R-166, R-185, R-440, R-975"},
- {w:"радиосвя́зи",t:"ra-di-a-SVYÁ-zi",m:"de radioenlace",c:"mil",ap:"R-149BMR (sin confirmar)"},
- {w:"оконе́чная",t:"a-ka-NYÉCH-na-ya",m:"terminal, de extremo",c:"mil",ap:"R-440-ODB"},
- {w:"узлова́я",t:"uz-la-VÁ-ya",m:"nodal, de nudo",c:"mil",ap:"se opone a оконечная"},
- {w:"коро́ткие во́лны",t:"ka-RÓT-ki-ye VÓL-ni",m:"onda corta (HF)",c:"mil",ap:"R-166, R-161 — КВ"},
- {w:"ультракоро́ткие во́лны",t:"ul-tra-ka-RÓT-ki-ye VÓL-ni",m:"onda ultracorta (VHF)",c:"mil",ap:"R-166, R-161 — УКВ"},
- {w:"звук",t:"zvuk",m:"sonido",c:"mil",ap:"ZS"},
- {w:"веща́ть",t:"vi-SHCHÁT",m:"emitir, difundir",c:"mil",ap:"raíz de звуковещательная"},
- {w:"звуковеща́тельная",t:"zvu-ka-vi-SHCHÁ-til-na-ya",m:"de difusión sonora",c:"mil",ap:"ZS-88"},
- {w:"разве́дывательная",t:"raz-VYÉ-di-va-til-na-ya",m:"de reconocimiento",c:"mil",ap:"RKhM, BRDM, BRM, PRP"},
- {w:"разве́дки",t:"raz-VYÉT-ki",m:"de reconocimiento (genitivo)",c:"mil",ap:"SNAR"},
- {w:"дозо́рная",t:"da-ZÓR-na-ya",m:"de patrulla, de vigilancia",c:"mil",ap:"BRDM"},
- {w:"подви́жный",t:"pad-VÍZH-niy",m:"móvil",c:"mil",ap:"PRP"},
- {w:"назе́мной",t:"na-ZYÉM-nay",m:"terrestre",c:"mil",ap:"SNAR"},
- {w:"хими́ческая",t:"ji-MÍ-chis-ka-ya",m:"química",c:"mil",ap:"RKhM"},
- {w:"радиацио́нной",t:"ra-di-a-TSIÓN-nay",m:"radiológica",c:"mil",ap:"denominación larga RQB"},
- {w:"биологи́ческой",t:"bi-a-la-GÍ-chis-kay",m:"biológica",c:"mil",ap:"denominación larga RQB"},
- {w:"ремо́нтно-",t:"ri-MÓNT-na",m:"de reparación",c:"mil",ap:"BREM"},
- {w:"эвакуацио́нная",t:"e-va-ku-a-TSIÓN-na-ya",m:"de evacuación",c:"mil",ap:"BREM"},
- {w:"инжене́рная",t:"in-zhi-NYÉR-na-ya",m:"de ingenieros",c:"mil",ap:"IRM"},
- {w:"разминиро́вания",t:"raz-mi-ni-RÓ-va-ni-ya",m:"de desminado",c:"mil",ap:"BMR"},
- {w:"мост",t:"most",m:"puente",c:"mil",ap:"MTU"},
- {w:"укла́дчик",t:"uk-LÁT-chik",m:"colocador, tendedor",c:"mil",ap:"MTU"},
- {w:"загради́тель",t:"za-gra-DÍ-til",m:"obstaculizador",c:"mil",ap:"GMZ"},
- {w:"ми́нный",t:"MÍN-niy",m:"de minas",c:"mil",ap:"GMZ"},
- {w:"артиллери́йской",t:"ar-ti-li-RÍY-skay",m:"artillera",c:"mil",ap:"SNAR"},
- {w:"самохо́дная",t:"sa-ma-JÓD-na-ya",m:"autopropulsada",c:"mil",ap:"SAU, 2S"},
- {w:"пускова́я",t:"pus-ka-VÁ-ya",m:"de lanzamiento",c:"mil",ap:"9P"},
- {w:"раке́та",t:"ra-KYÉ-ta",m:"cohete, misil",c:"mil",ap:"9M, BTR-RD"},
- {w:"раке́тный",t:"ra-KYÉT-niy",m:"de cohetes",c:"mil",ap:"BTR-RD (sin confirmar)"},
- {w:"зени́тный",t:"zi-NÍT-niy",m:"antiaéreo",c:"mil",ap:"BTR-ZD, ZSU, ZU (sin confirmar)"},
- {w:"противота́нковый",t:"pra-ti-va-TÁN-ka-viy",m:"contracarro",c:"mil",ap:"PTRK"},
- {w:"ору́дие",t:"a-RÚ-di-ye",m:"pieza, boca de fuego",c:"mil",ap:"SAO"},
- {w:"гау́бица",t:"ga-Ú-bi-tsa",m:"obús",c:"mil",ap:"artillería remolcada"},
- {w:"модернизи́рованная",t:"ma-dir-ni-ZÍ-ra-van-na-ya",m:"modernizada",c:"mil",ap:"R-975M1, MT-LBM, BTR-80M"},
- {w:"автоно́мная",t:"af-ta-NÓM-na-ya",m:"autónoma",c:"mil",ap:"R-440-A"},
- {w:"автомоби́льная",t:"af-ta-ma-BÍL-na-ya",m:"sobre camión",c:"mil",ap:"R-166-0,5A"},
- {w:"стациона́рная",t:"sta-tsi-a-NÁR-na-ya",m:"fija",c:"mil",ap:"R-166S"},
- {w:"опы́тный",t:"a-PÍT-niy",m:"experimental, prototipo",c:"mil",ap:"sufijo О"}
-];
 
-var DESIG = [
- {f:"Боевая машина пехоты",s:"БМП",l:"BMP",m:"vehículo de combate de infantería",
-  t:"ba-i-VÁ-ya ma-SHÍ-na pi-JÓ-ti",
-  p:[["Боевая","de combate"],["машина","vehículo, máquina"],["пехоты","de infantería"]]},
- {f:"Боевая машина десанта",s:"БМД",l:"BMD",m:"vehículo de combate aerotransportado",
-  t:"ba-i-VÁ-ya ma-SHÍ-na di-SÁN-ta",
-  p:[["Боевая","de combate"],["машина","vehículo"],["десанта","de desembarco aéreo"]]},
- {f:"Боевая разведывательная машина",s:"БРМ",l:"BRM",m:"vehículo de reconocimiento de combate",
-  t:"ba-i-VÁ-ya raz-VYÉ-di-va-til-na-ya ma-SHÍ-na",
-  p:[["Боевая","de combate"],["разведывательная","de reconocimiento"],["машина","vehículo"]]},
- {f:"Бронетранспортёр",s:"БТР",l:"BTR",m:"transporte blindado de personal",sn:"БронеТРанспортёр es una sola palabra compuesta: la Б de броне- y la ТР de транспортёр.",
-  t:"bra-ne-trans-par-TYÓR",
-  p:[["броне-","blindado"],["транспортёр","transportador"]]},
- {f:"Бронированная ремонтно-эвакуационная машина",s:"БРЭМ",l:"BREM",m:"vehículo blindado de recuperación y evacuación",
-  t:"bra-NÍ-ra-van-na-ya ri-MÓNT-na e-va-ku-a-TSIÓN-na-ya ma-SHÍ-na",
-  p:[["Бронированная","blindada"],["ремонтно-","de reparación"],["эвакуационная","de evacuación"],["машина","vehículo"]]},
- {f:"Бронированная разведывательно-дозорная машина",s:"БРДМ",l:"BRDM",m:"vehículo blindado de reconocimiento y patrulla",
-  t:"bra-NÍ-ra-van-na-ya raz-VYÉ-di-va-til-na da-ZÓR-na-ya ma-SHÍ-na",
-  p:[["Бронированная","blindada"],["разведывательно-","de reconocimiento"],["дозорная","de patrulla"],["машина","vehículo"]]},
- {f:"Командно-штабная машина",s:"КШМ",l:"KShM",m:"vehículo de mando y estado mayor",
-  t:"ka-MÁND-na SHTÁB-na-ya ma-SHÍ-na",
-  p:[["Командно-","de mando"],["штабная","de estado mayor"],["машина","vehículo"]]},
- {f:"Многоцелевой тягач лёгкий бронированный",s:"МТ-ЛБ",l:"MT-LB",m:"tractor ligero blindado multiusos",
-  t:"mna-ga-tse-li-VÓY ti-GÁCH LYÓJ-kiy bra-NÍ-ra-van-niy",
-  p:[["Многоцелевой","multiusos"],["тягач","tractor, remolcador"],["лёгкий","ligero"],["бронированный","blindado"]]},
- {f:"Боевая машина разминирования",s:"БМР",l:"BMR",m:"vehículo de desminado",
-  t:"ba-i-VÁ-ya ma-SHÍ-na raz-mi-ni-RÓ-va-ni-ya",
-  p:[["Боевая","de combate"],["машина","vehículo"],["разминирования","de desminado"]]},
- {f:"Гусеничный минный заградитель",s:"ГМЗ",l:"GMZ",m:"sembradora de minas de cadenas",
-  t:"GÚ-si-nich-niy MÍN-niy za-gra-DÍ-til",
-  p:[["Гусеничный","de cadenas"],["минный","de minas"],["заградитель","obstaculizador"]]},
- {f:"Мостоукладчик танковый",s:"МТУ",l:"MTU",m:"puente lanzado sobre chasis de carro",sn:"МостоУкладчик Танковый: la М y la У salen de la primera palabra, la Т de танковый, y el orden se reordena a МТУ.",
-  t:"mas-ta-uk-LÁT-chik TÁN-ka-viy",
-  p:[["мост","puente"],["укладчик","colocador, tendedor"],["танковый","de carro"]]},
- {f:"Инженерная разведывательная машина",s:"ИРМ",l:"IRM",m:"vehículo de reconocimiento de ingenieros",
-  t:"in-zhi-NYÉR-na-ya raz-VYÉ-di-va-til-na-ya ma-SHÍ-na",
-  p:[["Инженерная","de ingenieros"],["разведывательная","de reconocimiento"],["машина","vehículo"]]},
- {f:"Разведывательная химическая машина",s:"РХМ",l:"RKhM",m:"vehículo de reconocimiento químico",
-  t:"raz-VYÉ-di-va-til-na-ya ji-MÍ-chis-ka-ya ma-SHÍ-na",
-  p:[["Разведывательная","de reconocimiento"],["химическая","química"],["машина","vehículo"]]},
- {f:"Подвижный разведывательный пункт",s:"ПРП",l:"PRP",m:"puesto móvil de reconocimiento",
-  t:"pad-VÍZH-niy raz-VYÉ-di-va-til-niy punkt",
-  p:[["Подвижный","móvil"],["разведывательный","de reconocimiento"],["пункт","puesto"]]},
- {f:"Станция наземной артиллерийской разведки",s:"СНАР",l:"SNAR",m:"radar de reconocimiento de artillería terrestre",
-  t:"STÁN-tsi-ya na-ZYÉM-nay ar-ti-li-RÍY-skay raz-VYÉT-ki",
-  p:[["Станция","estación"],["наземной","terrestre"],["артиллерийской","artillera"],["разведки","de reconocimiento"]]},
- {f:"Звуковещательная станция",s:"ЗС",l:"ZS",m:"estación de difusión sonora",
-  t:"zvu-ka-vi-SHCHÁ-til-na-ya STÁN-tsi-ya",
-  p:[["Звуковещательная","de difusión sonora"],["станция","estación"]]},
- {f:"Зенитная самоходная установка",s:"ЗСУ",l:"ZSU",m:"montaje antiaéreo autopropulsado",
-  t:"zi-NÍT-na-ya sa-ma-JÓD-na-ya us-ta-NÓF-ka",
-  p:[["Зенитная","antiaérea"],["самоходная","autopropulsada"],["установка","montaje, instalación"]]},
- {f:"Зенитная установка",s:"ЗУ",l:"ZU",m:"montaje antiaéreo remolcado",
-  t:"zi-NÍT-na-ya us-ta-NÓF-ka",
-  p:[["Зенитная","antiaérea"],["установка","montaje"]]},
- {f:"Самоходная артиллерийская установка",s:"САУ",l:"SAU",m:"pieza de artillería autopropulsada",
-  t:"sa-ma-JÓD-na-ya ar-ti-li-RÍY-ska-ya us-ta-NÓF-ka",
-  p:[["Самоходная","autopropulsada"],["артиллерийская","artillera"],["установка","montaje"]]},
- {f:"Самоходное артиллерийское орудие",s:"САО",l:"SAO",m:"boca de fuego autopropulsada",
-  t:"sa-ma-JÓD-na-ye ar-ti-li-RÍY-ska-ye a-RÚ-di-ye",
-  p:[["Самоходное","autopropulsado"],["артиллерийское","artillero"],["орудие","pieza, boca de fuego"]]},
- {f:"Противотанковый ракетный комплекс",s:"ПТРК",l:"PTRK",m:"sistema de misiles contracarro",sn:"ПротивоТанковый: la П y la Т salen de la misma palabra compuesta; luego Ракетный y Комплекс.",
-  t:"pra-ti-va-TÁN-ka-viy ra-KYÉT-niy KÓM-pliks",
-  p:[["Противотанковый","contracarro"],["ракетный","de cohetes"],["комплекс","complejo, sistema"]]},
- {f:"Автоматизированная система управления войсками",s:"АСУВ",l:"ASUV",m:"sistema automatizado de mando de tropas",
-  t:"af-ta-ma-ti-ZÍ-ra-van-na-ya sis-TYÉ-ma up-rav-LYÉ-ni-ya VOY-ska-mi",
-  p:[["Автоматизированная","automatizada"],["система","sistema"],["управления","de mando"],["войсками","de tropas"]]},
- {f:"Унифицированное шасси",s:"УНШ",l:"UNSh",m:"chasis unificado",sn:"УНифицированное aporta dos letras (УН) y Шасси la Ш.",
-  t:"u-ni-fi-TSÍ-ra-van-na-ye shas-SÍ",
-  p:[["Унифицированное","unificado"],["шасси","chasis"]]},
- {f:"Оконечная авиадесантная бронебаза",s:"ОДБ",l:"ODB",m:"base blindada aerotransportada terminal",sn:"авиаДесантная aporta la Д desde dentro de la palabra compuesta: О, Д, Б.",
-  t:"a-ka-NYÉCH-na-ya a-vi-a-di-SÁNT-na-ya bra-ne-BÁ-za",
-  p:[["Оконечная","terminal, de extremo"],["авиадесантная","aerotransportada"],["бронебаза","base blindada"]]}
-];
 
 
 
@@ -720,21 +578,20 @@ var NUMS = [
 ];
 
 var NOM = [
- {k:"БМП-2",r:"бэ-эм-пэ-два",m:"BMP-2",n:"letra a letra"},
- {k:"БТР-80",r:"бэ-тэ-эр-во́семьдесят",m:"BTR-80",n:"letra a letra"},
- {k:"БРЭМ-1",r:"бэ-эр-э-эм-оди́н",m:"BREM-1",n:"letra a letra"},
- {k:"МТ-ЛБ",r:"эм-тэ-эль-бэ",m:"MT-LB",n:"letra a letra"},
- {k:"Т-72Б3",r:"тэ-се́мьдесят два-бэ-три",m:"T-72B3",n:"la letra del modelo también se lee por su nombre"},
- {k:"Т-90М",r:"тэ-девяно́сто-эм",m:"T-90M",n:"letra a letra"},
- {k:"2С19",r:"два-эс-девятна́дцать",m:"2S19 Msta-S",n:"índice GRAU: cifra, letra, cifra"},
- {k:"2А65",r:"два-а-шестьдеся́т пять",m:"2A65 Msta-B",n:"índice GRAU"},
- {k:"9М123",r:"де́вять-эм-сто два́дцать три",m:"9M123, el misil",n:"índice GRAU: el 9М es el misil"},
- {k:"9К123",r:"де́вять-ка-сто два́дцать три",m:"9K123, el sistema completo",n:"índice GRAU: el 9К es el complejo"},
- {k:"Р-166",r:"эр-сто шестьдеся́т шесть",m:"radio R-166",n:"Р- de радиостанция"},
- {k:"1РЛ232",r:"оди́н-эр-эль-две́сти три́дцать два",m:"1RL232, radar del SNAR-10",n:"1РЛ = estaciones de radar"},
- {k:"ЗСУ-23-4",r:"зэ-эс-у-два́дцать три-четы́ре",m:"ZSU-23-4 Shilka",n:"23 mm, cuatro tubos"},
- {k:"САУ",r:"са́у",m:"SAU, artillería autopropulsada",n:"se lee como palabra, no letra a letra"},
- {k:"СНАР-10",r:"снар-де́сять",m:"SNAR-10",n:"se lee como palabra"}
+ {k:"21:15",r:"два́дцать оди́н пятна́дцать",m:"la hora 21:15",n:"en horarios y estaciones se dicen las dos cifras tal cual"},
+ {k:"9:00–18:00",r:"с девяти́ до восемна́дцати",m:"horario de 9 a 18",n:"с … до … y los dos números en genitivo"},
+ {k:"41 ₽",r:"со́рок оди́н рубль",m:"41 rublos",n:"acaba en 1: рубль"},
+ {k:"32 ₽",r:"три́дцать два рубля́",m:"32 rublos",n:"acaba en 2: рубля́"},
+ {k:"250 ₽",r:"две́сти пятьдеся́т рубле́й",m:"250 rublos",n:"acaba en 0: рубле́й"},
+ {k:"автобус № 7",r:"авто́бус но́мер семь",m:"autobús número 7",n:"№ se lee но́мер"},
+ {k:"д. 3, кв. 15",r:"дом три, кварти́ра пятна́дцать",m:"número 3, piso 15",n:"д. = дом, кв. = кварти́ра: así van las direcciones"},
+ {k:"2027 г.",r:"две ты́сячи два́дцать седьмо́й год",m:"el año 2027",n:"г. = год; el año se dice con ordinal"},
+ {k:"8 Марта",r:"восьмо́е ма́рта",m:"8 de marzo",n:"fecha: ordinal neutro + mes en genitivo"},
+ {k:"5 %",r:"пять проце́нтов",m:"5 %",n:"5 a 20: проце́нтов"},
+ {k:"1 кг",r:"оди́н килогра́мм",m:"1 kilo",n:"tras 1, forma normal"},
+ {k:"500 г",r:"пятьсо́т гра́ммов",m:"500 gramos",n:"г tras una cifra es гра́мм"},
+ {k:"1,5 л",r:"полтора́ ли́тра",m:"1,5 litros",n:"полтора́ es «uno y medio» y pide genitivo singular"},
+ {k:"3-й этаж",r:"тре́тий эта́ж",m:"tercer piso",n:"-й tras la cifra marca el ordinal"}
 ];
 
 var ROOTS = [
@@ -791,7 +648,6 @@ var FRASES = [
   g:"в + prepositivo para decir dónde: Валенсия → Валенсии."},
  {w:"Я вое́нный.",t:"ya vayénniy",m:"Soy militar.",c:"pres",
   g:"El ruso no usa el verbo ser en presente: «yo militar» basta."},
- {w:"Я сержа́нт.",t:"ya sirzhánt",m:"Soy sargento.",c:"pres",g:"Otra vez sin verbo ser."},
  {w:"Я рабо́таю в а́рмии.",t:"ya rabótayu v ármii",m:"Trabajo en el ejército.",c:"pres",
   g:"в + prepositivo: армия → армии. Misma terminación que Валенсии."},
  {w:"Я изуча́ю ру́сский язы́к.",t:"ya izucháyu rúskiy yazík",m:"Estudio ruso.",c:"pres",
@@ -884,22 +740,44 @@ var FRASES = [
   g:"до pide genitivo: свидание → свидания. Literalmente «hasta el encuentro»."},
  {w:"Ничего́.",t:"nichivó",m:"No pasa nada.",c:"cort",
   g:"La г suena /v/: «nichivó». Palabra muy frecuente e irregular."},
- /* militar */
- {w:"Э́то боева́я маши́на пехо́ты.",t:"éta baiváya mashína pijóti",m:"Es un vehículo de combate de infantería.",c:"mil",
-  g:"пехоты es genitivo de пехота: «máquina DE la infantería». Ahí está el БМП entero."},
- {w:"Где кома́ндный пункт?",t:"gdye kamándniy punkt",m:"¿Dónde está el puesto de mando?",c:"mil",
-  g:"командный concuerda con пункт, masculino."},
- {w:"Э́то уче́бный патро́н.",t:"éta uchébniy patrón",m:"Es un cartucho de instrucción.",c:"mil",
-  g:"Compara con боевой патрон: de combate frente a de instrucción."},
- {w:"Мы солда́ты.",t:"mi saldáti",m:"Somos soldados.",c:"mil",
-  g:"Plural en -ы y, otra vez, sin verbo ser."},
- {w:"Маши́на не рабо́тает.",t:"mashína nye rabótait",m:"El vehículo no funciona.",c:"mil",
-  g:"работать sirve para personas y para máquinas."},
- {w:"Нужна́ по́мощь.",t:"nuzhná pómashch",m:"Hace falta ayuda.",c:"mil",
-  g:"нужна en femenino porque помощь lo es, aunque acabe en consonante."},
- {w:"Ста́нция назе́мной разве́дки.",t:"stántsia nazyémnay razvyétki",m:"Estación de reconocimiento terrestre.",c:"mil",
-  g:"Dos genitivos encadenados: наземной разведки. Es el СНАР, y así se construyen todas las designaciones."},
- {w:"Внима́ние!",t:"vnimánie",m:"¡Atención!",c:"mil"},
+ /* familia */
+ {w:"У меня́ есть брат и сестра́.",t:"u minyá yest brat i sistrá",m:"Tengo un hermano y una hermana.",c:"fam",
+  g:"«Tener» en ruso es «en mí hay»: у меня есть."},
+ {w:"Мою́ ма́му зову́т Мари́я.",t:"mayú mámu zavút María",m:"Mi madre se llama María.",c:"fam",
+  g:"Con зовут la persona va en acusativo: мама → маму, моя → мою."},
+ {w:"Мои́ роди́тели живу́т в Испа́нии.",t:"mayí radítili zhivút v Ispánii",m:"Mis padres viven en España.",c:"fam",
+  g:"мои en plural porque родители es plural."},
+ {w:"У вас есть де́ти?",t:"u vas yest dyéti",m:"¿Tiene usted hijos?",c:"fam"},
+ {w:"Мой друг рабо́тает врачо́м.",t:"moi druk rabótayit vrachóm",m:"Mi amigo trabaja de médico.",c:"fam",
+  g:"La profesión con работать va en instrumental: врач → врачом."},
+ {w:"Сестре́ два́дцать лет.",t:"sistryé dvátsat lyet",m:"Mi hermana tiene veinte años.",c:"fam",
+  g:"La edad va en dativo: сестра → сестре."},
+ /* mi día */
+ {w:"Я встаю́ в семь часо́в.",t:"ya fstayú f syem chasóf",m:"Me levanto a las siete.",c:"dia",
+  g:"в + hora: в семь часов."},
+ {w:"Я за́втракаю до́ма.",t:"ya záftrakayu dóma",m:"Desayuno en casa.",c:"dia"},
+ {w:"Я рабо́таю с восьми́ до трёх.",t:"ya rabótayu s vasmí da tryoj",m:"Trabajo de ocho a tres.",c:"dia",
+  g:"с … до … y los dos números en genitivo."},
+ {w:"Днём я обе́даю в кафе́.",t:"dnyom ya abyédayu f kafé",m:"Al mediodía como en una cafetería.",c:"dia"},
+ {w:"Ве́чером я отдыха́ю.",t:"vyécheram ya addyjáyu",m:"Por la tarde descanso.",c:"dia",
+  g:"вечером es un adverbio: no lleva preposición."},
+ {w:"Я е́зжу на рабо́ту на маши́не.",t:"ya yézhu na rabótu na mashíne",m:"Voy al trabajo en coche.",c:"dia",
+  g:"Adónde: на работу (acusativo). Medio: на машине (prepositivo)."},
+ /* tiempo libre */
+ {w:"Я люблю́ чита́ть.",t:"ya lyublyú chitát",m:"Me gusta leer.",c:"ocio",g:"люблю + infinitivo."},
+ {w:"В свобо́дное вре́мя я хожу́ в спортза́л.",t:"f svabódnaye vryémya ya jazhú f spartzál",m:"En mi tiempo libre voy al gimnasio.",c:"ocio"},
+ {w:"Я игра́ю в футбо́л.",t:"ya igráyu f futból",m:"Juego al fútbol.",c:"ocio",g:"Deportes: играть в + acusativo."},
+ {w:"Мне нра́вится му́зыка.",t:"mnye nrávitsa múzika",m:"Me gusta la música.",c:"ocio",
+  g:"Lo que gusta es el sujeto; la persona va en dativo, como en «me gusta»."},
+ {w:"Что вы де́лаете в выходны́е?",t:"shto vi dyélayitye v vijadníye",m:"¿Qué hace usted el fin de semana?",c:"ocio"},
+ /* compras y comida */
+ {w:"Ско́лько сто́ит биле́т?",t:"skólka stóit bilyét",m:"¿Cuánto cuesta el billete?",c:"compras"},
+ {w:"Я возьму́ э́то.",t:"ya vazmú éta",m:"Me llevo esto.",c:"compras"},
+ {w:"Мо́жно счёт, пожа́луйста?",t:"mózhna shchot, pazhálusta",m:"¿Me trae la cuenta, por favor?",c:"compras"},
+ {w:"Мо́жно оплати́ть ка́ртой?",t:"mózhna aplatít kártay",m:"¿Puedo pagar con tarjeta?",c:"compras",
+  g:"картой es instrumental: «con tarjeta»."},
+ {w:"Э́то сли́шком до́рого.",t:"éta slíshkam dóraga",m:"Es demasiado caro.",c:"compras"},
+ {w:"Я не ем мя́со.",t:"ya nye yem myása",m:"No como carne.",c:"compras"},
  {w:"До́брое у́тро.",t:"dóbraye útra",m:"Buenos días (por la mañana).",c:"cort",
   g:"доброе concuerda con утро, que es neutro: por eso acaba en -ое."},
  {w:"До́брый день.",t:"dóbriy dyen",m:"Buenos días (por la tarde).",c:"cort",
@@ -930,30 +808,30 @@ var FRASES = [
 
 var CASOS = [
  {n:"Nominativo",q:"кто? что?",u:"El sujeto y la forma del diccionario.",
-  e:[["маши́на","el vehículo"],["пехо́та","la infantería"],["я вое́нный","soy militar"]]},
- {n:"Genitivo",q:"кого? чего?",u:"Pertenencia («de»), y obligatorio tras нет, из, до, без, у. Es el caso de tus designaciones.",
-  e:[["маши́на пехо́ты","vehículo DE infantería"],["ста́нция разве́дки","estación DE reconocimiento"],
-     ["я из Испа́нии","soy de España"],["нет де́нег","no hay dinero"]]},
+  e:[["кни́га","el libro"],["моя́ сестра́","mi hermana"],["я испа́нец","soy español"]]},
+ {n:"Genitivo",q:"кого? чего?",u:"Pertenencia («de»), y obligatorio tras нет, из, до, без, у y tras los números del 2 en adelante.",
+  e:[["маши́на бра́та","el coche DE mi hermano"],["я из Испа́нии","soy de España"],
+     ["нет де́нег","no hay dinero"],["у меня́ есть сестра́","tengo una hermana"]]},
  {n:"Dativo",q:"кому? чему?",u:"A quién le pasa o le hace falta algo. Muchas frases rusas no tienen sujeto y usan este caso.",
-  e:[["мне три́дцать пять лет","tengo 35 años"],["мне ну́жен ключ","necesito una llave"],
+  e:[["мне три́дцать пять лет","tengo 35 años"],["мне нра́вится му́зыка","me gusta la música"],
      ["мне на́до идти́","tengo que irme"]]},
  {n:"Acusativo",q:"кого? что?",u:"El objeto directo, y el destino con в/на.",
   e:[["я изуча́ю ру́сский язы́к","estudio ruso"],["я иду́ в магази́н","voy a la tienda"],
-     ["меня́ зову́т","me llaman"]]},
- {n:"Instrumental",q:"кем? чем?",u:"Con qué o por medio de qué. Aparece en ASUV.",
-  e:[["управле́ние во́йсками","mando DE tropas (con las tropas)"],["я е́ду маши́ной","voy en coche"]]},
- {n:"Prepositivo",q:"о ком? где?",u:"Nunca va solo: siempre con в, на, о. Marca el lugar.",
+     ["я пью во́ду","bebo agua"]]},
+ {n:"Instrumental",q:"кем? чем?",u:"Con qué, con quién, y la profesión con работать.",
+  e:[["ко́фе с молоко́м","café con leche"],["я пишу́ ру́чкой","escribo con bolígrafo"],["он рабо́тает врачо́м","trabaja de médico"]]},
+ {n:"Prepositivo",q:"о ком? где?",u:"Nunca va solo: siempre con в, на, о. Marca el lugar y el transporte.",
   e:[["я живу́ в Вале́нсии","vivo en Valencia"],["я на рабо́те","estoy en el trabajo"],
-     ["в го́роде","en la ciudad"]]}
+     ["я е́ду на маши́не","voy en coche"]]}
 ];
 
 var DECL = [
- ["Nominativo","маши́на","пехо́та","го́род"],
- ["Genitivo","маши́ны","пехо́ты","го́рода"],
- ["Dativo","маши́не","пехо́те","го́роду"],
- ["Acusativo","маши́ну","пехо́ту","го́род"],
- ["Instrumental","маши́ной","пехо́той","го́родом"],
- ["Prepositivo","маши́не","пехо́те","го́роде"]
+ ["Nominativo","маши́на","кни́га","го́род"],
+ ["Genitivo","маши́ны","кни́ги","го́рода"],
+ ["Dativo","маши́не","кни́ге","го́роду"],
+ ["Acusativo","маши́ну","кни́гу","го́род"],
+ ["Instrumental","маши́ной","кни́гой","го́родом"],
+ ["Prepositivo","маши́не","кни́ге","го́роде"]
 ];
 
 var CONF = [
@@ -1325,60 +1203,6 @@ function viewPalabras(){
     + '<div class="meta"><span>Vocabulario A2</span><span>'+pool.length+' palabras</span></div>'
     + wordQuiz(pool,"a2:"+S.theme);
 }
-function viewMilitar(){
-  return dirBar(true)
-    + '<div class="meta"><span>Glosario de designaciones</span><span>'+MIL.length+' palabras</span></div>'
-    + wordQuiz(MIL,"mil");
-}
-
-/* ---------- 5. SIGLAS ---------- */
-var SDIRS=[{k:"f2s",n:"Leer"},{k:"s2f",n:"Elegir"}];
-function ensureDesig(){
-  var label="sig:"+S.sdir;
-  if(S.d && S.d.label===label) return;
-  var t=DESIG[Math.floor(Math.random()*DESIG.length)];
-  var o=shuffle(DESIG.filter(function(z){return z.s!==t.s;})).slice(0,3);
-  S.d={label:label, target:t, opts:shuffle([t].concat(o)), answered:null};
-}
-function desigCard(d){
-  return '<div class="brk">'
-    + '<div class="w'+sz(d.f,14,24)+'">'+esc(d.f)+'</div>'
-    + '<div class="wt">'+esc(d.t)+'</div>'
-    + '<div class="wm">'+esc(d.s)+' · '+esc(d.l)+' — '+esc(d.m)+'</div>'
-    + '<div class="spkrow">'+spkBtn(d.f,"Oír",0.85,"sm")+spkBtn(d.f,"Despacio",0.5,"sm")+'</div>'
-    + '<div class="lbl">Palabra por palabra</div>'
-    + '<table><tbody>'+d.p.map(function(pr){
-        return '<tr><td class="pw">'+esc(pr[0])+'</td><td>'+esc(pr[1])+'</td></tr>';}).join("")+'</tbody></table>'
-    + '<p class="note">'+(d.sn?esc(d.sn)
-        :'La sigla toma la inicial de cada palabra: '+esc(d.p.map(function(pr){return pr[0].charAt(0).toUpperCase();}).join(""))+' \u2192 '+esc(d.s)+'.')
-    + '</p>'
-    + voiceNote()+'</div>';
-}
-function viewSiglas(){
-  ensureDesig();
-  var bar='<div class="dirs">'+SDIRS.map(function(x){
-    return '<button data-sd="'+x.k+'" aria-pressed="'+(S.sdir===x.k)+'">'+x.n+'</button>';}).join("")+'</div>';
-  var q=S.d, d=q.target, f2s=(S.sdir==="f2s");
-  var opts=q.opts.map(function(o){
-    var cls=f2s?"sig":"sm";
-    if(q.answered){ if(o.s===d.s) cls+=" ok"; else if(o.s===q.answered) cls+=" bad"; }
-    var txt=f2s ? (esc(o.s)+' · '+esc(o.l)) : esc(o.f);
-    return '<button data-sig="'+esc(o.s)+'" class="'+cls+'"'+(q.answered?" disabled":"")+'>'+txt+'</button>';
-  }).join("");
-  var head = f2s
-    ? '<p class="q">¿Qué sigla es esta designación?</p>'
-      + '<div class="wordcard'+sz(d.f,14,24)+'">'+esc(d.f)+'</div>'
-      + spkBtn(d.f,"Oír la designación",0.85)
-    : '<p class="q">¿Qué designación es esta sigla?</p>'
-      + '<div class="glyph" style="font-size:52px">'+esc(d.s)+'</div>'
-      + '<p class="legend" style="text-align:center">'+esc(d.l)+'</p>';
-  var tail = q.answered
-    ? '<div class="verdict">'+(q.answered===d.s?'<b>Correcto.</b>':'<b>No.</b>')+'</div>'
-      + desigCard(d) + '<div class="nav"><button id="nd" class="pri">Otra designación</button></div>'
-    : "";
-  return bar + '<div class="meta"><span>Designaciones completas</span><span>'+DESIG.length+'</span></div>'
-    + '<div class="card">'+head+'</div><div class="opts">'+opts+'</div>'+tail;
-}
 
 /* ---------- 6. RÓTULOS ---------- */
 var SCATS=[{k:"todas",n:"Todos"},{k:"ciudad",n:"Ciudad"},{k:"tienda",n:"Tiendas y horarios"},
@@ -1444,7 +1268,7 @@ function ensureNum(label){
   }
 }
 function viewNumeros(){
-  var NDIRS=[{k:"w2c",n:"Leer"},{k:"c2w",n:"Elegir"},{k:"nom",n:"Nomenclatura"}];
+  var NDIRS=[{k:"w2c",n:"Leer"},{k:"c2w",n:"Elegir"},{k:"nom",n:"En la calle"}];
   var bar='<div class="dirs">'+NDIRS.map(function(d){
     return '<button data-nd="'+d.k+'" aria-pressed="'+(S.ndir===d.k)+'">'+d.n+'</button>';}).join("")+'</div>';
   ensureNum("n:"+S.ndir);
@@ -1463,7 +1287,7 @@ function viewNumeros(){
         ? '<div class="verdict">'+(q.answered===t.k?'<b>Correcto.</b> ':'<b>No.</b> ')+esc(t.k)
           +' se lee <b>'+esc(t.r)+'</b> — '+esc(t.n)+'.</div>'
           + '<div class="spkrow">'+spkBtn(t.r,"Oír",0.8,"sm")+spkBtn(t.r,"Despacio",0.5,"sm")+'</div>'
-          + '<div class="nav"><button id="nn" class="pri">Otra designación</button></div>'
+          + '<div class="nav"><button id="nn" class="pri">Otra</button></div>'
         : "");
   }else{
     var c2w=(S.ndir==="c2w");
@@ -1556,111 +1380,6 @@ function fmtT(ms){
   var s=Math.floor(ms/1000); var m=Math.floor(s/60); s=s%60;
   return m+":"+(s<10?"0":"")+s;
 }
-function buildExam(){
-  var qs=[];
-  function pick(a,n){ return shuffle(a.slice()).slice(0,n); }
-  /* 5 letras */
-  pick(L,5).forEach(function(x){
-    var o=shuffle(L.filter(function(z){return z.c!==x.c && z.s!==x.s;})).slice(0,3);
-    qs.push({k:"letra", key:x.c, ask:'¿Cómo suena esta letra?',
-      big:x.c.split(" ")[0]+" "+x.c.split(" ")[1], cls:"glyph",
-      opts:shuffle([x].concat(o)).map(function(z){return {id:z.c, txt:z.s, cls:""};}),
-      ok:x.c, sol:x.c.split(" ")[0]+" = "+x.t});
-  });
-  /* 5 A2: 3 RU→ES, 2 ES→RU */
-  pick(A2,5).forEach(function(x,i){
-    var o=shuffle(A2.filter(function(z){return z.w!==x.w;})).slice(0,3);
-    var all=shuffle([x].concat(o));
-    if(i<3) qs.push({k:"a2", ask:'¿Qué significa?', big:bare(x.w), cls:"wordcard", say:x.w,
-      opts:all.map(function(z){return {id:z.w, txt:z.t+" · "+z.m, cls:"sm"};}),
-      ok:x.w, sol:bare(x.w)+" = "+x.m});
-    else qs.push({k:"a2i", ask:'¿Cuál es en ruso?', big:x.m, cls:"es",
-      opts:all.map(function(z){return {id:z.w, txt:bare(z.w), cls:"ru"};}),
-      ok:x.w, sol:x.m+" = "+bare(x.w)});
-  });
-  /* 3 militar */
-  pick(MIL,3).forEach(function(x){
-    var o=shuffle(MIL.filter(function(z){return z.w!==x.w;})).slice(0,3);
-    qs.push({k:"mil", ask:'¿Qué significa?', big:bare(x.w), cls:"wordcard", say:x.w,
-      opts:shuffle([x].concat(o)).map(function(z){return {id:z.w, txt:z.m, cls:"sm"};}),
-      ok:x.w, sol:bare(x.w)+" = "+x.m});
-  });
-  /* 3 rótulos */
-  pick(SIGNS,3).forEach(function(x){
-    var o=shuffle(SIGNS.filter(function(z){return z.w!==x.w;})).slice(0,3);
-    qs.push({k:"rotulo", ask:'¿Qué dice este rótulo?', big:bare(x.w), cls:"wordcard", say:x.w,
-      opts:shuffle([x].concat(o)).map(function(z){return {id:z.w, txt:z.m, cls:"sm"};}),
-      ok:x.w, sol:bare(x.w)+" = "+x.m});
-  });
-  /* 2 siglas */
-  pick(DESIG,2).forEach(function(x){
-    var o=shuffle(DESIG.filter(function(z){return z.s!==x.s;})).slice(0,3);
-    qs.push({k:"sigla", ask:'¿Qué sigla es esta designación?', big:x.f, cls:"wordcard",
-      opts:shuffle([x].concat(o)).map(function(z){return {id:z.s, txt:z.s+" · "+z.l, cls:"sig"};}),
-      ok:x.s, sol:x.f+" = "+x.s});
-  });
-  /* 2 números */
-  pick(NUMS,2).forEach(function(x){
-    var o=shuffle(NUMS.filter(function(z){return z.n!==x.n;})).slice(0,3);
-    qs.push({k:"numero", ask:'¿Qué número es?', big:bare(x.w), cls:"wordcard", say:x.w,
-      opts:shuffle([x].concat(o)).map(function(z){return {id:String(z.n), txt:String(z.n), cls:"sig"};}),
-      ok:String(x.n), sol:bare(x.w)+" = "+x.n});
-  });
-  return shuffle(qs);
-}
-function startExam(){
-  S.ex={qs:buildExam(), i:0, ans:[], t0:Date.now(), ms:0, done:false};
-  stopTimer();
-  EXT=setInterval(function(){
-    if(!S.ex || S.ex.done){ stopTimer(); return; }
-    var el=document.getElementById("extime");
-    if(el) el.textContent=fmtT(Date.now()-S.ex.t0);
-  },1000);
-}
-function viewExamen(){
-  var e=S.ex;
-  if(!e){
-    stopTimer();
-    return '<div class="card"><p class="q">Examen</p>'
-      + '<div class="es" style="font-size:22px">20 preguntas de todas las secciones</div>'
-      + '<p class="hint" style="text-align:center">Letras, vocabulario, frases, rótulos y números. '
-      + 'Sin corrección hasta el final, con el tiempo cronometrado.</p></div>'
-      + '<div class="nav"><button id="exgo" class="pri">Empezar</button></div>';
-  }
-  if(e.done){
-    stopTimer();
-    var wrong=e.qs.map(function(q,i){return {q:q,a:e.ans[i]};}).filter(function(x){return x.a!==x.q.ok;});
-    var score=e.qs.length-wrong.length;
-    var pct=Math.round(score/e.qs.length*100);
-    var col=pct>=80?"var(--ok)":pct>=50?"var(--warn)":"var(--bad)";
-    return '<div class="card"><p class="q">Resultado</p>'
-      + '<div class="glyph" style="font-size:56px;color:'+col+'">'+score+'<small style="color:var(--dim)">/'+e.qs.length+'</small></div>'
-      + '<div class="row" style="justify-content:center;gap:18px;margin-top:6px">'
-      + '<span style="color:var(--dim)">'+pct+'% acierto</span><span style="color:var(--dim)">'+fmtT(e.ms)+'</span></div></div>'
-      + (wrong.length
-        ? '<h2 class="sec">Lo que falló ('+wrong.length+')</h2>'
-          + '<table><tbody>'+wrong.map(function(x){
-              return '<tr><td class="pw">'+esc(x.q.sol.split(" = ")[0])+'</td>'
-                + '<td style="font-size:13px">'+esc(x.q.sol.split(" = ").slice(1).join(" = "))
-                + '<br><span style="color:var(--bad);font-size:11.5px">respondiste: '
-                + esc(x.a===null||x.a===undefined?"nada":labelOf(x.q,x.a))+'</span></td></tr>';
-            }).join("")+'</tbody></table>'
-        : '<p class="legend" style="text-align:center;margin-top:16px">Sin fallos.</p>')
-      + '<div class="nav"><button id="exgo" class="pri">Otro examen</button>'
-      + '<button id="exout">Salir</button></div>';
-  }
-  var q=e.qs[e.i];
-  var opts=q.opts.map(function(o){
-    return '<button data-ex="'+esc(o.id)+'"'+(o.cls?' class="'+o.cls+'"':'')+'>'+esc(o.txt)+'</button>';
-  }).join("");
-  return '<div class="meta"><span>Pregunta '+(e.i+1)+' de '+e.qs.length+'</span>'
-    + '<span id="extime">'+fmtT(Date.now()-e.t0)+'</span></div>'
-    + '<div class="bar2"><div style="width:'+(e.i/e.qs.length*100)+'%"></div></div>'
-    + '<div class="card"><p class="q">'+esc(q.ask)+'</p>'
-    + '<div class="'+q.cls+(q.cls==="wordcard"?sz(q.big,11,20):"")+'">'+esc(q.big)+'</div>'
-    + (q.say?spkBtn(q.say,"Oír",0.85):"")+'</div>'
-    + '<div class="opts">'+opts+'</div>';
-}
 function labelOf(q,id){
   for(var i=0;i<q.opts.length;i++) if(q.opts[i].id===id) return q.opts[i].txt;
   return String(id);
@@ -1669,7 +1388,7 @@ function labelOf(q,id){
 /* ---------- 10. FRASES ---------- */
 var FCATS=[{k:"todas",n:"Todas"},{k:"pres",n:"Presentarte"},{k:"preg",n:"Preguntar"},
  {k:"nec",n:"Necesitar"},{k:"mov",n:"Moverte"},{k:"tiempo",n:"Tiempo"},
- {k:"cort",n:"Cortesía"}];
+ {k:"cort",n:"Cortesía"},{k:"fam",n:"Familia"},{k:"dia",n:"Mi día"},{k:"ocio",n:"Tiempo libre"},{k:"compras",n:"Compras"}];
 var FDIRS=[{k:"leer",n:"Leer"},{k:"escribir",n:"Escribir"},{k:"build",n:"Construir"}];
 function fPool(){
   var p = S.fcat==="todas"?FRASES.slice():FRASES.filter(function(x){return x.c===S.fcat;});
@@ -1695,17 +1414,16 @@ function casosView(){
               return '<tr><td class="pw">'+esc(x[0])+'</td><td style="font-size:13px">'+esc(x[1])+'</td></tr>';
             }).join("")+'</tbody></table></div>';
       }).join("")
-    + '<h2 class="sec">Las terminaciones, en tres palabras tuyas</h2>'
-    + '<table><thead><tr><th>Caso</th><th>маши́на</th><th>пехо́та</th><th>го́род</th></tr></thead><tbody>'
+    + '<h2 class="sec">Las terminaciones, en tres palabras</h2>'
+    + '<table><thead><tr><th>Caso</th><th>маши́на</th><th>кни́га</th><th>го́род</th></tr></thead><tbody>'
     + DECL.map(function(r){
         return '<tr><td style="font-size:12.5px;color:var(--dim)">'+esc(r[0])+'</td>'
           + '<td class="pw" style="width:auto">'+esc(r[1])+'</td>'
           + '<td class="pw" style="width:auto">'+esc(r[2])+'</td>'
           + '<td class="pw" style="width:auto">'+esc(r[3])+'</td></tr>';
       }).join("")+'</tbody></table>'
-    + '<p class="note">Las dos primeras son femeninas en -а y se declinan igual. '
-    + 'Por eso боевая машина пехоты lleva пехоты: es el genitivo, el caso del «de». '
-    + 'Si aprendes esta tabla, lees las 24 designaciones sin memorizarlas.</p>';
+    + '<p class="note">Las dos primeras son femeninas en -а y se declinan igual; fíjate en que tras к se escribe и (кни́ги), no ы. '
+    + 'го́род es masculino: en acusativo no cambia porque es una cosa.</p>';
 }
 function viewFrases(){
   var dbar='<div class="dirs">'+FDIRS.map(function(d){
@@ -1802,17 +1520,9 @@ function simItems(sub){
   if(sub==="a2") return A2.map(function(x,i){
     return {id:"a"+i, s:"a2", ru:bare(x.w), type:bare(x.w), es:x.m, t:x.t, det:"", say:x.w, acc:x.w};
   });
-  if(sub==="mil") return MIL.map(function(x,i){
-    return {id:"m"+i, s:"mil", ru:bare(x.w), type:bare(x.w), es:x.m, t:x.t,
-            det:x.ap?"Aparece en "+x.ap:"", say:x.w, acc:x.w};
-  });
   if(sub==="rot") return SIGNS.map(function(x,i){
     return {id:"r"+i, s:"rot", ru:bare(x.w), type:bare(x.w).replace(/[?!.,]/g,""), es:x.m, t:x.t,
             det:"", say:x.w, acc:x.w};
-  });
-  if(sub==="sig") return DESIG.map(function(x,i){
-    return {id:"s"+i, s:"sig", ru:x.f, type:x.s, es:x.s+" · "+x.l, q:x.m, t:x.t,
-            det:x.m+" — "+x.p.map(function(p){return p[0]+" ("+p[1]+")";}).join(", "), say:x.f};
   });
   if(sub==="num") return NUMS.map(function(x,i){
     return {id:"n"+i, s:"num", ru:bare(x.w), type:bare(x.w), es:String(x.n), t:x.t, det:"", say:x.w, acc:x.w};
@@ -2083,15 +1793,6 @@ function pctOf(subj){
   var b=REC.by[subj]; if(!b) return null;
   var n=b.r+b.w; return n? Math.round(b.r/n*100) : null;
 }
-function weakest(n){
-  return Object.keys(REC.err).sort(function(a,b){return REC.err[b]-REC.err[a];})
-    .slice(0,n).map(function(k){
-      var subj=k.split(":")[0], ru=k.split(":").slice(1).join(":");
-      if(subj==="sig"){ var d=DESIG.filter(function(x){return bare(x.f)===ru;})[0]; if(d) return d.s; }
-      if(subj==="letras") return ru.split(" ")[0];
-      return ru;
-    });
-}
 
 /* ---- pase de hoy: 30 diapositivas cargadas con lo que más fallas ---- */
 function hoyItems(){
@@ -2125,26 +1826,6 @@ function hdr(mode){
 function viewHome(){
   return '<div class="hometop"><span class="htitle">Entrenador de ruso</span><span class="hgoal">Objetivo: A1 → A2</span></div>'
     + dailyCard() + squares();
-}
-function blkHomeCard(sub){
-  var les=blkLes(), done=REC.blk && REC.blk.date===today();
-  var letters=blkToday(les).join(" ");
-  var kick = les<BLESS.length ? 'Hoy · '+BLESS[les].n+' de '+BLESS.length : 'Hoy · Repaso adaptativo';
-  var doneLine = done
-    ? '<div class="hoyd">Hecho hoy: '+REC.blk.score+'/30'
-      + (REC.blk.score>=24?' \u2713':'')+' · '+esc(blkLesName(REC.blk.les))+'</div>' : '';
-  return '<div class="hoy"><div class="hoyk">'+esc(kick)+'</div>'
-    + '<div class="hoyt">Bloque diario</div>'
-    + '<div class="hoys">10 letras, 10 sílabas y 10 palabras.</div>'
-    + '<div class="hoyl">'+blkToday(les).map(function(c){
-        return '<span'+(blkNew(les).indexOf(c)>=0?' class="nw"':'')+'>'+esc(c)+'</span>';}).join("")+'</div>'
-    + (blkNew(les).length&&blkNew(les).length<10?'<div class="hoyk" style="margin-top:4px">En azul, las nuevas; el resto es repaso.</div>':'')
-    + lessonSteps(les)
-    + doneLine
-    + srsLine()
-    + '<div class="nav" style="margin-top:12px"><button id="blkhome" class="pri">'+(done?"Otro bloque":"Empezar")+'</button>'
-    + '<button id="hoygo">Repasar fallos</button></div>'
-    + '<button class="linkb" data-go="sim">Pase a medida</button></div>';
 }
 /* ================= UNIDADES A1/A2: APRENDER Y PRACTICAR ================= */
 function unitCur(){ return Math.min(REC.unit||0, UNITS.length-1); }
@@ -3630,7 +3311,7 @@ function wire(){
     }; });
   a.querySelectorAll('[data-word]').forEach(function(b){
     b.onclick=function(){ if(S.w.answered) return; S.w.answered=b.dataset.word;
-      rec(S.mode==="militar"?"mil":"a2", S.w.target.w, S.w.answered===S.w.target.w); render(); }; });
+      rec("a2", S.w.target.w, S.w.answered===S.w.target.w); render(); }; });
   a.querySelectorAll('[data-sig]').forEach(function(b){
     b.onclick=function(){ if(S.d.answered) return; S.d.answered=b.dataset.sig;
       rec("sig", S.d.target.f, S.d.answered===S.d.target.s); render(); }; });
@@ -3649,8 +3330,8 @@ function wire(){
     if(S.mode==="letras" && S.q){
       var lt=S.q.target.c.split(" ")[1], okL=norm(S.typed)===norm(lt);
       S.asked++; if(okL) S.right++; mark(S.q.target.c, okL); rec("letras", S.q.target.c, okL);
-    } else if((S.mode==="palabras"||S.mode==="militar") && S.w){
-      rec(S.mode==="militar"?"mil":"a2", S.w.target.w, eqW(S.typed,S.w.target.w));
+    } else if(S.mode==="palabras" && S.w){
+      rec("a2", S.w.target.w, eqW(S.typed,S.w.target.w));
     } else if(S.mode==="frases" && S.f){
       rec("fra", S.f.target.w, eqW(S.typed,S.f.target.w));
     }
@@ -3689,18 +3370,6 @@ function wire(){
   a.querySelectorAll('[data-rt]').forEach(function(b){
     b.onclick=function(){ if(S.rq.answered) return; S.rq.answered=b.dataset.rt; render(); }; });
   var nr2=a.querySelector("#nr2"); if(nr2) nr2.onclick=function(){ S.rq=null; render(); };
-  var exgo=a.querySelector("#exgo"); if(exgo) exgo.onclick=function(){ startExam(); render(); };
-  var exout=a.querySelector("#exout"); if(exout) exout.onclick=function(){ S.ex=null; stopTimer(); render(); };
-  a.querySelectorAll('[data-ex]').forEach(function(b){
-    b.onclick=function(){
-      var e=S.ex; if(!e||e.done) return;
-      var q=e.qs[e.i], a2=b.dataset.ex;
-      e.ans[e.i]=a2;
-      if(q.k==="letra") mark(q.key, a2===q.ok);
-      if(e.i+1>=e.qs.length){ e.done=true; e.ms=Date.now()-e.t0; stopTimer(); }
-      else e.i++;
-      render();
-    }; });
   a.querySelectorAll('[data-ld]').forEach(function(b){
     b.onclick=function(){ S.ldir=b.dataset.ld; S.q=null; S.typed=""; S.checked=false; render(); }; });
   a.querySelectorAll('[data-fd]').forEach(function(b){
@@ -3851,6 +3520,16 @@ function go(m){
   try{ window.scrollTo(0,0); }catch(e){}
 }
 load(); recLoad(); render();
+</script>
+<script>
+/* App instalable y sin conexión: solo en la web propia (GitHub Pages), no dentro de claude.ai */
+(function(){
+  try{
+    if(!/github\.io$/.test(location.hostname) && location.hostname!=="localhost" && location.hostname!=="127.0.0.1") return;
+    var l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
+    if("serviceWorker" in navigator) window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
