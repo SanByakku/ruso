@@ -361,6 +361,17 @@
   .arow{display:flex;flex-direction:column;gap:2px} .arow b{font-size:15px} .arow small{font-size:13px;color:var(--dim)}
   .opts button.nolose{border-style:dashed;color:var(--dim)}
   .glyph.wordp{font-size:52px}
+  .glyph.nivl{font-size:72px;letter-spacing:.08em}
+  .unk{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+  .unk .unkl{display:flex;flex-direction:column;align-items:center;min-width:64px;min-height:56px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+  .unk .unkl b{font-size:22px} .unk .unkl small{font-size:12px;color:var(--dim)}
+  .lintro .lcard{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;margin:10px 0}
+  .lchead{display:flex;align-items:center;gap:14px}
+  .lcg{font-size:40px;font-weight:600;line-height:1;min-width:84px}
+  .lcn{flex:1;display:flex;flex-direction:column} .lcn small{font-size:12px;color:var(--dim)} .lcn b{font-size:18px} .lcn i{font-style:normal;font-size:13px;color:var(--accent)}
+  .lcs{margin:10px 0 6px;font-size:14.5px}
+  .lcex{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:14px}
+  .lcw{margin:8px 0 0;font-size:13.5px;color:var(--text)} .lcw b{color:var(--warn)}
   /* objetivos táctiles cómodos en pantallas de dedo */
   @media (pointer:coarse){
     .filters button{min-height:38px;padding-left:14px;padding-right:14px}
@@ -2022,7 +2033,9 @@ function dailyGo(i){
   var s=p.steps[i];
   if(s.t==="srs" && !srsDue().length){ p.done[i]=true; recSave(); return dailyGo(); }
   S.dstep=i;
-  if(s.t==="read"){ S.blk={view:"start", les:s.k, mode:bmodeNow()}; blkStart(); S.blk.daily=i; go("bloque"); }
+  if(s.t==="read"){ S.blk={view:"start", les:s.k, mode:bmodeNow()};
+    if(s.k<BLESS.length && !(REC.introSeen||{})[s.k]){ S.blk.view="intro"; S.blk.daily=i; go("bloque"); }
+    else { blkStart(); S.blk.daily=i; go("bloque"); } }
   else if(s.t==="unit"){ S.u=s.k; go("unidad"); }
   else if(s.t==="pack"){ S.pk=s.k; go("paquete"); }
   else if(s.t==="srs"){ srsStart(s.n); S.blk.daily=i; go("bloque"); blkAutoSay(); }
@@ -2140,7 +2153,7 @@ function moreRows(){
   var u=unitsDone(), rows=[];
   rows.push('<button class="mrow" data-go="consultar"><b>Consultar</b><small>Alfabeto, casos, raíces y letras que se confunden</small></button>');
   if(u>=SIM_OPEN) rows.push('<button class="mrow" data-go="sim"><b>Simulacro de examen</b><small>Preguntas con tiempo de todo lo aprendido · 10 min</small></button>');
-  rows.push('<button class="mrow" id="retest"><b>Repetir el test de nivel</b><small>3 minutos · vuelve a situarte</small></button>');
+  rows.push('<button class="mrow" id="retest"><b>Repetir el test de nivel</b><small>Unos 4 minutos · las 33 letras y lo que ya sabes</small></button>');
   return '<h2 class="sec hsec">Más</h2><div class="mlist">'+rows.join("")+'</div>';
 }
 /* ---- pantallas de cada parte ---- */
@@ -2213,13 +2226,24 @@ function viewPaquete(){
     + '<div class="nav"><button id="pkgo" class="pri">Practicar · '+(p.w.length*2)+' preguntas · 4 min</button></div>';
 }
 /* ---- test de nivel ---- */
-var NIVQ=[
- {s:"Letras", p:"а", say:"а", o:["a","o","e","u"]},
- {s:"Letras", p:"м", say:"м", o:["m","t","n","l"]},
- {s:"Letras", p:"р", say:"р", o:["r","p","l","b"]},
- {s:"Letras", p:"в", say:"в", o:["v","b","g","d"]},
- {s:"Letras", p:"ж", say:"ж", o:["zh (como en «garaje» francés)","j","sh","ts"]},
- {s:"Letras", p:"ы", say:"ы", o:["y (una i oscura)","bl","i","u"]},
+/* las 33 letras, en el orden de la cartilla, con distractores que se confunden de verdad */
+var NIV_CONF={"а":"оэя","б":"вдг","в":"бфр","г":"тдк","д":"блг","е":"ёэя","ё":"еюо","ж":"шзх","з":"сэж","и":"йын","й":"иыь",
+ "к":"хгж","л":"дмп","м":"нтл","н":"пим","о":"ауё","п":"нрл","р":"пвг","с":"зкш","т":"гмш","у":"юоч","ф":"вхп","х":"кжф",
+ "ц":"чщс","ч":"цшу","ш":"щжч","щ":"шчц","ъ":"ьый","ы":"иьй","ь":"ъый","э":"езё","ю":"уяё","я":"аею"};
+function nivLetter(ch){ return L.filter(function(x){ return x.c.split(" ")[1]===ch; })[0]; }
+function nivLabel(x){ return x.t+" · "+x.s; }
+function nivLetterQs(){
+  var out=[];
+  BLESS.slice(0,7).forEach(function(les){
+    shuffle(les.N.split(" ")).forEach(function(ch){
+      var x=nivLetter(ch); if(!x) return;
+      var ds=NIV_CONF[ch].split("").map(nivLetter).filter(Boolean).slice(0,3);
+      out.push({s:"Letras", ch:ch, x:x, p:x.c.split(" ")[0]+" "+ch, say:ch, o:[nivLabel(x)].concat(ds.map(nivLabel))});
+    });
+  });
+  return out;
+}
+var NIVQ_REST=[
  {s:"Palabras", p:"дом", say:"дом", o:["casa","calle","ciudad","puerta"]},
  {s:"Palabras", p:"спасибо", say:"спаси́бо", o:["gracias","perdón","hola","por favor"]},
  {s:"Palabras", p:"вода", say:"вода́", o:["agua","pan","leche","vino"]},
@@ -2231,14 +2255,46 @@ var NIVQ=[
  {s:"Frases", p:"Где ты? — Я на ___ (en el trabajo)", o:["рабо́те","рабо́та","рабо́ту"]},
  {s:"Frases", p:"Вчера́ она́ ___ до́ма. (Ayer ella estuvo en casa)", o:["была́","был","бы́ли"]}
 ];
-var NIV_SEC={Letras:6, Palabras:5, Frases:5};
-function nivStart(){ S.pt={view:"run", i:0, ans:[], fails:0, qs:NIVQ.map(function(q){ return Object.assign({},q,{opts:shuffle(q.o.slice())}); })}; }
+/* nombre de cada letra: en ruso y cómo se lee */
+var LNAME={"а":["а","a"],"б":["бэ","be"],"в":["вэ","ve"],"г":["гэ","ge"],"д":["дэ","de"],"е":["е","ye"],"ё":["ё","yo"],
+ "ж":["жэ","zhe"],"з":["зэ","ze"],"и":["и","i"],"й":["и краткое","i krátkaye (i breve)"],"к":["ка","ka"],"л":["эль","el'"],
+ "м":["эм","em"],"н":["эн","en"],"о":["о","o"],"п":["пэ","pe"],"р":["эр","er"],"с":["эс","es"],"т":["тэ","te"],"у":["у","u"],
+ "ф":["эф","ef"],"х":["ха","ja"],"ц":["цэ","tse"],"ч":["че","che"],"ш":["ша","sha"],"щ":["ща","shcha"],
+ "ъ":["твёрдый знак","tviórdy znak (signo duro)"],"ы":["ы","y"],"ь":["мягкий знак","miájkiy znak (signo blando)"],
+ "э":["э","e"],"ю":["ю","yu"],"я":["я","ya"]};
+function lessonIntroLetters(les){ if(les>=BLESS.length) return []; var l=BLESS[les]; return (l.N||l.T||"").split(" ").filter(Boolean); }
+function letterCard(ch){
+  var x=nivLetter(ch); if(!x) return '';
+  var nm=LNAME[ch]||[ch,x.t];
+  return '<div class="lcard"><div class="lchead"><span class="lcg">'+esc(x.c)+'</span>'
+    + '<span class="lcn"><small>Se llama</small><b>'+esc(nm[0])+'</b><i>'+esc(nm[1])+'</i></span>'+spkBtn(nm[0],"Nombre",0.7,"sm")+'</div>'
+    + '<p class="lcs"><b>Suena:</b> '+esc(x.s)+'</p>'
+    + (x.ex?'<div class="lcex"><span><b>'+esc(x.ex)+'</b> · '+esc(x.exT)+' · '+esc(x.exM)+'</span>'+spkBtn(x.ex,"",0.75,"sm")+'</div>':'')
+    + (x.warn?'<p class="lcw"><b>Ojo:</b> '+esc(x.warn)+'</p>':'')+'</div>';
+}
+function lessonIntroHtml(les, withBtn){
+  var cs=lessonIntroLetters(les); if(!cs.length) return '';
+  var l=BLESS[les], trap=!l.N;
+  return '<div class="lintro"><div class="ukick">'+esc(l.n)+' · antes de empezar</div>'
+    + '<h2 class="uh">'+(trap?'Las letras que más engañan':(cs.length===1?'Una letra nueva':cs.length+' letras nuevas'))+'</h2>'
+    + '<p class="gp">'+esc(l.d||'')+'. '+(trap?'Repásalas con calma: cada una se parece a otra cosa.':'Mira cómo se llama cada una, cómo suena y escúchala en una palabra. Luego: 10 letras, 10 sílabas y 10 palabras.')+'</p>'
+    + cs.map(letterCard).join("")
+    + (withBtn?'<div class="nav"><button id="introgo" class="pri">Ya lo tengo · empezar las 30</button></div>':'')+'</div>';
+}
+var NIV_SEC={Letras:33, Palabras:5, Frases:5}, NIV_MIN_LETRAS=20;
+function nivStart(){ S.pt={view:"run", i:0, ans:[], fails:0, qs:nivLetterQs().concat(NIVQ_REST).map(function(q){ return Object.assign({},q,{opts:shuffle(q.o.slice())}); })}; }
 function nivAnswer(ok){
   var t=S.pt, q=t.qs[t.i]; t.ans[t.i]=ok; t.fails = ok?0:t.fails+1;
   var cnt=function(sec){ return t.ans.filter(function(a,j){ return a && t.qs[j].s===sec; }).length; };
   var nextSec = t.i+1<t.qs.length && t.qs[t.i+1].s!==q.s;
+  if(q.s==="Letras" && t.fails>=3){
+    /* tres letras seguidas sin saber: se cierra la tanda de letras; las que quedan cuentan como pendientes */
+    t.lcut=true; var j=t.i+1; while(j<t.qs.length && t.qs[j].s==="Letras") j++;
+    if(cnt("Letras")<NIV_MIN_LETRAS || j>=t.qs.length){ t.cut=true; return nivFinish(); }
+    t.i=j; t.fails=0; return;
+  }
   if(t.fails>=3){ t.cut=true; return nivFinish(); }
-  if(nextSec && q.s==="Letras" && cnt("Letras")<4) return nivFinish();
+  if(nextSec && q.s==="Letras" && cnt("Letras")<NIV_MIN_LETRAS){ t.cut=true; return nivFinish(); }
   if(nextSec && q.s==="Palabras" && cnt("Palabras")<3) return nivFinish();
   if(t.i+1>=t.qs.length) return nivFinish();
   t.i++;
@@ -2248,28 +2304,37 @@ function nivFinish(){
   var c=function(sec){ return t.ans.filter(function(a,j){ return a && t.qs[j].s===sec; }).length; };
   var Lc=c("Letras"), Pc=c("Palabras"), F=0;
   for(var j=0;j<t.qs.length;j++){ if(t.qs[j].s!=="Frases") continue; if(t.ans[j]) F++; else break; }
-  var les = Lc<=1?0 : Lc<=3?1 : Lc<=5?3 : (Pc>=3?BLESS.length:5);
+  /* letras: cuáles sabe y cuáles no; empieza en la primera lección que tenga alguna que no sabe */
+  var known={}, unknown=[];
+  t.qs.forEach(function(q,j){ if(q.s==="Letras" && t.ans[j]) known[q.ch]=1; });
+  t.qs.forEach(function(q,j){
+    if(q.s!=="Letras") return;
+    if(t.ans[j]!=null) rec("letras", q.x.c, !!t.ans[j]);
+    if(!known[q.ch]){ unknown.push(q.ch); if(t.ans[j]==null){ var ek="letras:"+q.x.c; REC.err[ek]=(REC.err[ek]||0)+2; } }
+  });
+  var les=BLESS.length;
+  for(var li=0; li<7; li++){ if(BLESS[li].N.split(" ").some(function(c){ return !known[c]; })){ les=li; break; } }
   var units=[0,1,3,5,8,11][F]||0;
-  if(units>0) les=Math.max(les,FRASES_OPEN);
   REC.les=Math.max(REC.les||0, les);
   if(Pc>=4){ var pd=REC.pdone||(REC.pdone={}); pd[PACKS[0].id]=1; var td=dayNum();
     PACKS[0].w.forEach(function(x){ var k=lw(x); if(!REC.srs[k]) REC.srs[k]={b:3,d:td+5,l:td-1}; }); }
   if(units>0){ var ud=REC.udone||(REC.udone={}); for(var u=0;u<units;u++) ud[u]=1; REC.unit=Math.max(REC.unit||0,units); }
-  t.res={L:Lc,P:Pc,F:F,units:units,les:REC.les};
-  REC.placed={date:today(), L:Lc, P:Pc, F:F, cut:!!t.cut}; REC.plan=null; recSave();
+  t.res={L:Lc,P:Pc,F:F,units:units,les:REC.les,unknown:unknown};
+  REC.placed={date:today(), L:Lc, P:Pc, F:F, cut:!!t.cut, unknown:unknown}; REC.plan=null; recSave();
 }
 function viewNivel(){
   var t=S.pt;
   if(!t || t.view==="intro") return '<div class="niv">'
     + '<div class="ukick">Antes de empezar</div><h2 class="uh">¿Por dónde empiezas?</h2>'
     + '<p class="gp">Unas preguntas para no repetirte lo que ya sabes. <b>No es un examen: no se aprueba ni se suspende.</b> Si no sabes algo, pulsa «No lo sé» y seguimos.</p>'
-    + '<p class="nivmeta">'+ICON+' Máximo 16 preguntas · 3 minutos · con audio</p>'
-    + '<div class="nav col"><button id="nivgo" class="pri">Hacer el test · 3 min</button>'
+    + '<p class="nivmeta">'+ICON+' Las 33 letras una a una, y unas pocas palabras y frases · unos 4 minutos · con audio</p>'
+    + '<div class="nav col"><button id="nivgo" class="pri">Hacer el test · 4 min</button>'
     + '<button id="nivzero">No sé nada de ruso: empezar desde cero</button></div>'
     + '<p class="legend">Puedes repetir el test cuando quieras desde el final del inicio.</p></div>';
   if(t.view==="run"){
     var q=t.qs[t.i], secIdx=t.qs.slice(0,t.i+1).filter(function(x){return x.s===q.s;}).length;
     var isRu=q.s!=="Frases", big=q.s==="Frases"?'<div class="es gramp">'+esc(q.p)+'</div>':'<div class="glyph'+(q.s==="Palabras"?' wordp':'')+'">'+esc(q.p)+'</div>';
+    if(q.s==="Letras") big='<div class="glyph nivl">'+esc(q.p)+'</div>';
     return '<div class="niv"><div class="meta"><span>'+q.s+' · '+secIdx+' de '+NIV_SEC[q.s]+'</span><span>Calibrando tu nivel</span></div>'
       + '<div class="dbar"><div style="width:'+Math.round(t.i/t.qs.length*100)+'%"></div></div>'
       + '<div class="card"><p class="q">'+(q.s==="Letras"?'¿Cómo suena esta letra?':q.s==="Palabras"?'¿Qué significa?':'¿Qué completa la frase?')+'</p>'+big
@@ -2279,7 +2344,7 @@ function viewNivel(){
       + '<button class="sm nolose" data-niv="__no">No lo sé</button></div></div>';
   }
   var r=t.res, lv=levelNow(), know=[];
-  if(r.L>=2) know.push(r.L>=6?"Lees las letras básicas, también las que engañan (р, в, ж, ы)":"Reconoces "+r.L+" de las 6 letras que te hemos puesto");
+  if(r.L>=1) know.push(r.L>=33?"Lees las 33 letras del alfabeto":"Lees "+r.L+" de las 33 letras");
   var okW=t.qs.filter(function(q,j){return q.s==="Palabras"&&t.ans[j];}).map(function(q){return q.p;});
   if(okW.length) know.push("Entiendes palabras como "+okW.slice(0,3).join(", "));
   if(r.F>=1) know.push("Construyes frases sencillas: "+(r.F>=2?"te presentas y dices de dónde eres":"te presentas"));
@@ -2294,6 +2359,9 @@ function viewNivel(){
     + '<h2 class="uh lvl-big">'+esc(lv.k)+' · '+esc(lv.d.charAt(0).toUpperCase()+lv.d.slice(1))+'</h2>'
     + (t.cut?'<p class="gp">Hemos parado aquí: lo que venía ahora es justo lo que vas a aprender.</p>':'')
     + '<h2 class="sec">Ya sabes</h2><ul class="know">'+know.map(function(k){return '<li>'+esc(k)+'</li>';}).join("")+'</ul>'
+    + (r.unknown.length && r.L>0 ? '<h2 class="sec">Letras que aún no tienes claras ('+r.unknown.length+')</h2>'
+      + '<div class="unk">'+r.unknown.map(function(c){ var x=nivLetter(c); return '<button class="unkl" data-say="'+esc(c)+'" data-rate="0.7"><b>'+esc(x.c)+'</b><small>'+esc(LNAME[c]?LNAME[c][0]:x.t)+'</small></button>'; }).join("")+'</div>'
+      + '<p class="legend">Toca una para oírla. Las verás primero en tus lecciones de Letras, con su explicación, y saldrán más en los repasos.</p>' : '')
     + '<h2 class="sec">Te queda por delante</h2><div class="ahead">'+ahead.map(function(a){
         return '<div class="arow"><b>'+a[0]+'</b><small>'+esc(a[1])+'</small><span class="pbar"><span style="width:'+Math.round(a[2]*100)+'%"></span></span></div>'; }).join("")+'</div>'
     + '<div class="nav col"><button id="nivfirst" class="pri">Empezar mi primera lección · '+mins+' min</button></div>'
@@ -3340,11 +3408,13 @@ function viewBloque(){
   if(!S.blk){ var bm0="leer"; try{ bm0=localStorage.getItem("ru-bmode")||"leer"; }catch(e){} S.blk={view:"start", les:blkLes(), mode:bm0}; }
   var b=S.blk;
   if(b.view==="start") return blkStartView();
+  if(b.view==="intro") return lessonIntroHtml(b.les, true);
   if(b.view==="end") return blkEndView();
   return blkRunView();
 }
 function blkStartView(){
   var b=S.blk, today=blkToday(b.les);
+  var intro=lessonIntroHtml(b.les,false);
   var chips='<div class="filters">'+BLESS.map(function(l,i){
       return '<button data-bles="'+i+'" aria-pressed="'+(b.les===i)+'">'+(i+1)+'</button>';
     }).join("")
@@ -3369,7 +3439,8 @@ function blkStartView(){
     + '<p class="legend">'+esc(BMODES.filter(function(m){return m.k===b.mode;})[0].d)+'</p>'
     + '<p class="legend">Progresión: pasa cada lección primero en Leer, y repítela en Copiar, Escribir y Dictado. '
     + 'Así aprendes a escribir las mismas letras y palabras que ya sabes leer.</p>'
-    + '<div class="nav"><button id="blkgo" class="pri">Empezar las 30</button></div>';
+    + '<div class="nav"><button id="blkgo" class="pri">Empezar las 30</button></div>'
+    + (intro?'<h2 class="sec">Letras de esta lección</h2>'+intro.replace(/<div class="ukick">[\s\S]*?<\/p>/,''):'');
 }
 function blkRunView(){
   var b=S.blk, q=b.qs[b.i], done=(b.ans[b.i]!=null);
@@ -3862,9 +3933,11 @@ function wire(){
     var pl=planToday(), nx=planNext(pl); if(nx>=0 && pl.steps[nx].t==="unit" && pl.steps[nx].k===(S.u||0)) S.blk.daily=nx;
     go("bloque"); };
   var dg=a.querySelector("#dgo"); if(dg) dg.onclick=function(){ dailyGo(); };
+  var ig=a.querySelector("#introgo"); if(ig) ig.onclick=function(){ var d0=S.blk.daily; (REC.introSeen=REC.introSeen||{})[S.blk.les]=1; recSave(); blkStart(); if(d0!=null) S.blk.daily=d0; render(); window.scrollTo(0,0); };
   var dg2=a.querySelector("#dgo2"); if(dg2) dg2.onclick=function(){ dailyGo(); };
   var at=a.querySelector("#audtest"); if(at) at.onclick=function(){ speak("Привет! Это русский язык.",0.85); REC.audioOk=1; recSave(); render(); };
-  a.querySelectorAll("[data-lesson]").forEach(function(lb){ lb.onclick=function(){ S.blk={view:"start", les:parseInt(lb.dataset.lesson,10), mode:bmodeNow()}; go("bloque"); }; });
+  a.querySelectorAll("[data-lesson]").forEach(function(lb){ lb.onclick=function(){ var li=parseInt(lb.dataset.lesson,10);
+    S.blk={view:(li<BLESS.length && !(REC.introSeen||{})[li])?"intro":"start", les:li, mode:bmodeNow()}; go("bloque"); }; });
   a.querySelectorAll("[data-pack]").forEach(function(pb){ pb.onclick=function(){ S.pk=parseInt(pb.dataset.pack,10); go("paquete"); }; });
   var pg=a.querySelector("#pkgo"); if(pg) pg.onclick=function(){ packStart(S.pk||0);
     var pl=planToday(), nx=planNext(pl); if(nx>=0 && pl.steps[nx].t==="pack" && pl.steps[nx].k===(S.pk||0)) S.blk.daily=nx;
