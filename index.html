@@ -1171,12 +1171,20 @@ function norm(w){ return bare(w).toLowerCase().replace(/\s+/g," ").trim(); }
 function sz(s,a,b){ var n=bare(s).length; return n>b?" xl":(n>a?" lng":""); }
 
 /* ---------- voz ---------- */
-var VOICE=null, VOICE_READY=false, SPEAKABLE=("speechSynthesis" in window);
+var VOICE=null, VOICE_READY=false, SPEAKABLE=("speechSynthesis" in window), IS_IOS=(/iPhone|iPad|iPod/.test(navigator.userAgent||"") || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1));
+/* iOS: que el audio suene como reproducción (no como timbre) y desbloquear la voz con el primer toque */
+try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
+var SPK_UNLOCKED=false;
+function spkUnlock(){
+  if(SPK_UNLOCKED || !SPEAKABLE) return; SPK_UNLOCKED=true;
+  try{ var u=new SpeechSynthesisUtterance(" "); u.volume=0; u.lang="ru-RU"; window.speechSynthesis.speak(u); }catch(e){}
+}
+if(SPEAKABLE && IS_IOS){ ["touchend","click"].forEach(function(ev){ document.addEventListener(ev, function(e){ if(!(e.target.closest && e.target.closest("[data-say]"))) spkUnlock(); }, {capture:true, once:true}); }); }
 function loadVoices(){
   if(!SPEAKABLE) return;
   try{
     var vs=window.speechSynthesis.getVoices()||[];
-    var ru=vs.filter(function(v){ return /^ru/i.test(v.lang||""); });
+    var ru=vs.filter(function(v){ return /^ru/i.test((v.lang||"").replace("_","-")); });
     VOICE = ru.length ? (ru.filter(function(v){return v.localService;})[0] || ru[0]) : null;
     if(vs.length) VOICE_READY=true;
   }catch(e){}
@@ -1193,8 +1201,8 @@ function toast(msg){
   clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("on"); }, 9000);
 }
 function speakFail(why){
-  var hint = /iPhone|iPad|iPod/.test(navigator.userAgent||"")
-    ? '<b>No ha sonado.</b> En iPhone, mira tres cosas: el interruptor lateral de silencio (con él activado Safari no lee en voz alta), el volumen, y que haya una voz rusa en Ajustes → Accesibilidad → Contenido leído → Voces → Ruso.'
+  var hint = IS_IOS
+    ? '<b>No ha sonado.</b> En iPhone: quita el modo silencio (interruptor o botón lateral: con él puesto Safari no lee en voz alta), sube el volumen con los botones mientras suena, y comprueba que haya una voz rusa en Ajustes → Accesibilidad → Contenido leído → Voces → Ruso. Puedes ver el diagnóstico en Más → Probar el audio.'
     : '<b>No ha sonado.</b> Comprueba el volumen y que el sistema tenga una voz rusa instalada.';
   toast(hint + (why?'<br><span style="opacity:.7">Detalle: '+esc(why)+'</span>':''));
 }
@@ -1214,11 +1222,14 @@ function speak(text, rate){
   try{
     if(!VOICE_READY) loadVoices();
     if(VOICE_READY && !VOICE && !NOVOICE_TOLD){ NOVOICE_TOLD=true; noRuVoice(); }
-    if(ss.speaking || ss.pending) ss.cancel();
+    var busy=ss.speaking || ss.pending;
+    if(busy) ss.cancel();
     if(ss.paused) ss.resume();
+    SPK_UNLOCKED=true;
     var u=new SpeechSynthesisUtterance(bare(text));
     u.lang="ru-RU"; u.rate=rate||0.85; u.pitch=1; u.volume=1;
-    if(VOICE) u.voice=VOICE;
+    /* en iOS elegir la voz a mano a veces deja el audio mudo (voces «mejoradas» sin descargar): basta con el idioma */
+    if(VOICE && !IS_IOS) u.voice=VOICE;
     var started=false;
     u.onstart=function(){ started=true; clearTimeout(SPK_WD); };
     u.onerror=function(e){
@@ -1227,7 +1238,8 @@ function speak(text, rate){
       speakFail(e && e.error);
     };
     window.__utt=u;
-    ss.speak(u);
+    /* iOS descarta una frase dicha justo después de cancel(): se espera un instante */
+    if(busy && IS_IOS) setTimeout(function(){ ss.speak(u); }, 80); else ss.speak(u);
     clearTimeout(SPK_WD);
     SPK_WD=setTimeout(function(){ if(!started && !ss.speaking) speakFail("el audio no llegó a empezar"); }, 2500);
   }catch(e){ speakFail(e && e.message); }
@@ -3133,6 +3145,7 @@ function moreRows(){
   var u=unitsDone(), rows=[];
   rows.push('<button class="mrow" data-go="consultar"><b>Consultar</b><small>Alfabeto, casos, raíces y letras que se confunden</small></button>');
   if(u>=SIM_OPEN) rows.push('<button class="mrow" data-go="sim"><b>Simulacro de examen</b><small>Preguntas con tiempo de todo lo aprendido · 10 min</small></button>');
+  rows.push('<button class="mrow" id="auddiag"><b>Probar el audio</b><small>Si no oyes nada: prueba la voz y mira qué ve la app</small></button>');
   rows.push('<button class="mrow" data-go="sync"><b>Pasar el progreso a otro dispositivo</b><small>Del móvil al PC y al revés, sin perder nada</small></button>');
   rows.push('<button class="mrow" id="retest"><b>Repetir el test de nivel</b><small>Unos 4 minutos · las 33 letras y lo que ya sabes</small></button>');
   return '<h2 class="sec hsec">Más</h2><div class="mlist">'+rows.join("")+'</div>';
@@ -4923,6 +4936,17 @@ function wire(){
   wireMQ(a); wireDialogo(a); wirePracticar(a); wireAmara(a);
   var ig=a.querySelector("#introgo"); if(ig) ig.onclick=function(){ var d0=S.blk.daily; (REC.introSeen=REC.introSeen||{})[S.blk.les]=1; recSave(); blkStart(); if(d0!=null) S.blk.daily=d0; render(); window.scrollTo(0,0); };
   var dg2=a.querySelector("#dgo2"); if(dg2) dg2.onclick=function(){ dailyGo(); };
+  var ad=a.querySelector("#auddiag"); if(ad) ad.onclick=function(){
+    speak("Привет! Это русский язык.",0.85);
+    var vs=[]; try{ vs=window.speechSynthesis.getVoices()||[]; }catch(e){}
+    var ru=vs.filter(function(v){ return /^ru/i.test((v.lang||"").replace("_","-")); });
+    setTimeout(function(){
+      var ss=window.speechSynthesis||{};
+      toast('<b>Diagnóstico del audio</b><br>Síntesis de voz: '+(SPEAKABLE?'sí':'no')+' · voces: '+vs.length+' · rusas: '+ru.length+(ru.length?' ('+esc(ru.map(function(v){return v.name;}).slice(0,3).join(", "))+')':'')
+        +'<br>Sonando ahora: '+(ss.speaking?'sí':'no')+' · app instalada: '+((window.navigator.standalone||matchMedia("(display-mode: standalone)").matches)?'sí':'no')
+        +'<br>Si dice «sonando: sí» pero no oyes nada, es el modo silencio o el volumen del iPhone.');
+    }, 700);
+  };
   var at=a.querySelector("#audtest"); if(at) at.onclick=function(){ speak("Привет! Это русский язык.",0.85); REC.audioOk=1; recSave(); render(); };
   a.querySelectorAll("[data-lesson]").forEach(function(lb){ lb.onclick=function(){ var li=parseInt(lb.dataset.lesson,10);
     S.blk={view:(li<BLESS.length && !(REC.introSeen||{})[li])?"intro":"start", les:li, mode:bmodeNow()}; go("bloque"); }; });
