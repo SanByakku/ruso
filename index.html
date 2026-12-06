@@ -400,6 +400,11 @@
   .stat{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--dim);font:inherit;font-size:15px;text-align:left;cursor:pointer;margin-bottom:6px}
   .stat b{font-size:28px;color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
   .tabbar{display:none}
+  .amrow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)} .amrow:first-child{border-top:0}
+  .amrow>div{flex:1;min-width:0;display:flex;flex-direction:column} .amrow b{font-size:18px;font-weight:600}
+  .amrow small{color:var(--dim);font-size:13px} .amrow span{font-size:14px}
+  .amcard{margin-bottom:12px}
+
   @media (max-width:959px){
     .main.hastab{padding-bottom:84px}
     .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;justify-content:center;gap:0;
@@ -1942,6 +1947,7 @@ var SECT={
   escribir:{n:"Escribir",kind:"nav"},
   practicar:{n:"Practicar",kind:"nav"},
   aprender:{n:"Aprender",kind:"nav"},
+  amara:{n:"Para Amara",kind:"nav"},
   mas:{n:"Más",kind:"nav"},
   lecturas:{n:"Lecturas",kind:"nav"},
   lectura:{n:"Lectura",kind:"nav"},
@@ -2086,6 +2092,7 @@ function mergeRec(a,b){
     var x=r.fsrs[w], y=b.fsrs[w];
     if(!x || (y.l||0)>(x.l||0) || ((y.l||0)===(x.l||0) && (y.b||0)>(x.b||0))) r.fsrs[w]=y; });
   ["reads","dialogs"].forEach(function(k){ r[k]=r[k]||{}; Object.keys(b[k]||{}).forEach(function(id){ var x=r[k][id], y=b[k][id]; if(!x || (y.sc||0)>(x.sc||0)) r[k][id]=y; }); });
+  if(b.amaraOn) r.amaraOn=1;
   if(b.flashMs && (!r.flashMs || b.flashMs<r.flashMs)) r.flashMs=b.flashMs;
   r.writings=r.writings||{}; Object.keys(b.writings||{}).forEach(function(k){ if(!r.writings[k]) r.writings[k]=b.writings[k]; });
   return r;
@@ -2601,10 +2608,10 @@ function readQuiz(k){
 /* ---------- 2. Repaso espaciado de frases ---------- */
 function fKey(s){ return tkNorm(s).replace(/[^а-яе ]/g," ").replace(/\s+/g," ").trim(); }
 var FALL_C=null;
-function fAll(){ if(FALL_C) return FALL_C; FALL_C=[]; UNITS.forEach(function(u,ui){ u.ex.forEach(function(x){ FALL_C.push({r:x.r, t:x.t, e:x.e, u:ui, k:fKey(x.r)}); }); }); return FALL_C; }
+function fAll(){ if(FALL_C) return FALL_C; FALL_C=[]; UNITS.forEach(function(u,ui){ u.ex.forEach(function(x){ FALL_C.push({r:x.r, t:x.t, e:x.e, u:ui, k:fKey(x.r)}); }); }); FALL_C=FALL_C.concat(amaraItems()); return FALL_C; }
 function fSeed(){
   var fs=REC.fsrs||(REC.fsrs={}), t=dayNum(), ud=REC.udone||{}, n=0;
-  fAll().forEach(function(x){ if(ud[x.u] && !fs[x.k]){ fs[x.k]={b:1, d:t, l:0}; n++; } });
+  fAll().forEach(function(x){ if((x.am?REC.amaraOn:ud[x.u]) && !fs[x.k]){ fs[x.k]={b:1, d:t, l:0}; n++; } });
   return n;
 }
 function fUpd(k, ok){
@@ -2617,6 +2624,9 @@ function fDue(){ fSeed(); var fs=REC.fsrs, t=dayNum(); return fAll().filter(func
 function fKnown(){ fSeed(); return fAll().filter(function(x){ return REC.fsrs[x.k]; }); }
 function frevBuild(n){
   var due=shuffle(fDue().slice(0,n||8)), pool=fKnown(); if(pool.length<4) pool=pool.concat(fAll().slice(0,8));
+  return fQs(due,pool);
+}
+function fQs(due,pool){
   return due.map(function(x,i){
     var others=shuffle(pool.filter(function(z){return z.k!==x.k;})).slice(0,3);
     var base={sayAfter:x.r, after:'<span lang="ru">'+esc(x.r)+'</span> — '+esc(x.e), onRes:function(ok){ fUpd(x.k,ok); }};
@@ -2722,6 +2732,7 @@ function practRows(){
   rows.push('<button class="mrow" data-go="dialogos"><b>Diálogos</b><small>Cafetería, estación, médico, hotel… eliges qué responder · '+nd+' de '+DIALS.length+'</small></button>');
   if(fKnown().length) rows.push('<button class="mrow" id="frevgo"><b>Repaso de frases</b><small>'+(fd?plural(fd,"frase pendiente","frases pendientes")+' de tus unidades':'Al día · las frases de tus unidades vuelven cuando toca')+'</small></button>');
   rows.push('<button class="mrow" id="flashgo"><b>Lectura rápida</b><small>La palabra se ve un instante: reconócela · '+((REC.flashMs||900)/1000).toFixed(2).replace(".",",")+' s</small></button>');
+  rows.push('<button class="mrow" data-go="amara"><b>Para Amara</b><small>'+amaraItems().length+' frases de cariño, del día a día y de ánimo, con audio</small></button>');
   rows.push('<button class="mrow" data-go="escribir"><b>Escribir sobre ti</b><small>Escritura guiada frase a frase · '+nw+' de '+WRIT.length+'</small></button>');
   return rows.join("");
 }
@@ -2734,6 +2745,83 @@ function wirePracticar(a){
   var tr=a.querySelector("#rdtr"); if(tr) tr.onclick=function(){ S.rd.tr=!S.rd.tr; render(); };
   var rq=a.querySelector("#rdq"); if(rq) rq.onclick=function(){ readQuiz(S.rd.k); };
 }
+
+/* ================= PARA AMARA ================= */
+var AMARA=[
+ {c:"Cariño", it:[
+  ["Я тебя́ люблю́.","ya tibyá lyublyú","Te quiero."],
+  ["Я тебя́ о́чень люблю́.","ya tibyá óchin' lyublyú","Te quiero mucho."],
+  ["Я по тебе́ скуча́ю.","ya pa tibyé skucháyu","Te echo de menos."],
+  ["Я скуча́л по тебе́.","ya skuchál pa tibyé","Te he echado de menos."],
+  ["Я ду́маю о тебе́.","ya dúmayu a tibyé","Pienso en ti."],
+  ["Ты о́чень краси́вая.","ty óchin' krasívaya","Eres muy guapa."],
+  ["Ты са́мая краси́вая.","ty sámaya krasívaya","Eres la más guapa."],
+  ["Ты моя́ ра́дость.","ty mayá rádast'","Eres mi alegría."],
+  ["Ты лу́чшая.","ty lúchshaya","Eres la mejor."],
+  ["Мне хорошо́ с тобо́й.","mnye jarashó s tabóy","Estoy a gusto contigo."]]},
+ {c:"Cómo llamarla", it:[
+  ["люби́мая","lyubímaya","cariño, amor (mi querida)"],
+  ["родна́я","radnáya","cielo, mi vida"],
+  ["ми́лая","mílaya","querida, cielo"],
+  ["со́лнышко","sólnyshka","solecito"],
+  ["за́йка","záyka","conejita (muy usado en pareja)"],
+  ["ко́тик","kótik","gatito (muy usado en pareja)"]]},
+ {c:"Día a día", it:[
+  ["До́брое у́тро, со́лнышко!","dóbraye útra, sólnyshka","¡Buenos días, solecito!"],
+  ["Как спала́?","kak spalá","¿Qué tal has dormido?"],
+  ["Как прошёл твой день?","kak prashól tvoy dyen'","¿Qué tal tu día?"],
+  ["Я до́ма.","ya dóma","Ya estoy en casa."],
+  ["Я уже́ иду́.","ya uzhé idú","Ya voy."],
+  ["Ско́ро бу́ду.","skóra búdu","Llego pronto."],
+  ["Что ты хо́чешь на у́жин?","shto ty jóchish na úzhin","¿Qué quieres cenar?"],
+  ["Ты голодна́?","ty galadná","¿Tienes hambre?"],
+  ["Дава́й посмо́трим фильм.","daváy pasmótrim fil'm","Vamos a ver una peli."],
+  ["Споко́йной но́чи.","spakóynay nóchi","Buenas noches."],
+  ["Сла́дких снов!","slátkij snof","¡Dulces sueños!"]]},
+ {c:"Mensajes", it:[
+  ["Как ты?","kak ty","¿Cómo estás?"],
+  ["Хоро́шего дня!","jaróshiva dnya","¡Que tengas buen día!"],
+  ["Позвони́ мне, когда́ смо́жешь.","pazvaní mnye, kagdá smózhish","Llámame cuando puedas."],
+  ["Напиши́, когда́ бу́дешь до́ма.","napishí, kagdá búdish dóma","Escríbeme cuando estés en casa."],
+  ["Жду тебя́.","zhdu tibyá","Te espero."],
+  ["Обнима́ю, целу́ю.","abnimáyu, tsilúyu","Un abrazo, besos."]]},
+ {c:"Ánimo y competición", it:[
+  ["Ты молоде́ц!","ty maladyéts","¡Lo estás haciendo genial!"],
+  ["Я горжу́сь тобо́й.","ya garzhús' tabóy","Estoy orgulloso de ti."],
+  ["У тебя́ всё полу́чится.","u tibyá fsyo palúchitsa","Te va a salir todo bien."],
+  ["Не волну́йся.","ni valnúysya","No te preocupes."],
+  ["Я всегда́ ря́дом.","ya fsigdá ryádam","Siempre estoy a tu lado."],
+  ["Ты отли́чно вы́глядишь!","ty atlíchna výglyadish","¡Estás estupenda!"],
+  ["Уда́чи на соревнова́ниях!","udáchi na sarivnavániyaj","¡Suerte en la competición!"]]},
+ {c:"Planes y detalles", it:[
+  ["Пойдём в рестора́н?","paydyóm v ristarán","¿Vamos a un restaurante?"],
+  ["Пое́дем на мо́ре.","payédim na mórye","Vamos a la playa."],
+  ["Э́то тебе́.","éta tibyé","Esto es para ti."],
+  ["С днём рожде́ния, люби́мая!","s dnyom razhdyéniya, lyubímaya","¡Feliz cumpleaños, cariño!"],
+  ["Спаси́бо за всё.","spasíba za fsyo","Gracias por todo."],
+  ["Прости́ меня́.","prastí minyá","Perdóname."]]}
+];
+function amaraItems(){ var o=[]; AMARA.forEach(function(g){ g.it.forEach(function(x){ o.push({r:x[0], t:x[1], e:x[2], u:-1, am:true, k:fKey(x[0])}); }); }); return o; }
+function viewAmara(){
+  var n=amaraItems().length, fs=REC.fsrs||{}, known=amaraItems().filter(function(x){return fs[x.k];}).length;
+  return '<p class="gp">Frases para decirle a Amara: cariño, el día a día, mensajes y ánimo para la competición. Toca el altavoz para oírlas.</p>'
+    + '<div class="card amcard"><p class="q">'+n+' frases · '+(REC.amaraOn?known+' en tu repaso':'aún sin practicar')+'</p>'
+    + '<p class="hint" style="text-align:center">Al practicarlas entran en tu repaso de frases y vuelven cuando toca, como las de las unidades.</p>'
+    + '<div class="nav"><button id="amgo" class="pri">Practicar 10 frases</button></div></div>'
+    + '<p class="legend">Como hablas tú, que eres hombre: <b lang="ru">я скуча́л</b>, <b lang="ru">я рад</b>, <b lang="ru">я горжу́сь</b>. Lo que le dices a ella va en femenino: <b lang="ru">краси́вая, голодна́, спала́</b>.</p>'
+    + AMARA.map(function(g){ return '<h2 class="sec hsec">'+esc(g.c)+'</h2><div class="mlist">'+g.it.map(function(x){
+        return '<div class="amrow"><div><b lang="ru">'+esc(x[0])+'</b><small>'+esc(x[1])+'</small><span>'+esc(x[2])+'</span></div>'+spkBtn(x[0],"",0.8,"sm")+'</div>'; }).join("")+'</div>'; }).join("");
+}
+function amaraStart(){
+  REC.amaraOn=1; fSeed(); recSave();
+  var items=amaraItems(), fs=REC.fsrs, t=dayNum();
+  var due=items.filter(function(x){ var c=fs[x.k]; return c && c.d<=t; });
+  var pick=shuffle(due.slice()).slice(0,10); if(pick.length<10) pick=pick.concat(shuffle(items.filter(function(x){return pick.indexOf(x)<0;})).slice(0,10-pick.length));
+  mqStart({title:"Para Amara", qs:fQs(pick, items), back:"amara", backN:"Volver a las frases",
+    endNote:function(sc){ return sc>=9?'Muy bien. Ahora díselas a ella.':'Las falladas volverán pronto en tu repaso de frases.'; },
+    restart:function(){ amaraStart(); }});
+}
+function wireAmara(a){ var g=a.querySelector("#amgo"); if(g) g.onclick=function(){ amaraStart(); }; }
 
 function viewHome(){
   var lv=levelNow(), nv=Object.keys(REC.srs||{}).length;
@@ -2752,7 +2840,7 @@ function practTile(){
 function viewAprender(){ return '<p class="gp">Elige tú qué trabajar. Cada parte avanza por su cuenta.</p><div class="plist">'+partRow("letras")+partRow("palabras")+partRow("frases")+'</div>'; }
 function viewMas(){ return moreRows(); }
 var TAB_OF={home:"home",aprender:"aprender",aletras:"aprender",apalabras:"aprender",afrases:"aprender",paquete:"aprender",unidad:"aprender",
-  practicar:"practicar",lecturas:"practicar",lectura:"practicar",dialogos:"practicar",escribir:"practicar",
+  practicar:"practicar",amara:"practicar",lecturas:"practicar",lectura:"practicar",dialogos:"practicar",escribir:"practicar",
   consultar:"consultar",alpha:"consultar",casos:"consultar",comparar:"consultar",raices:"consultar",numeros:"consultar",mas:"mas",sync:"mas"};
 var TAB_IC={
   home:'<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/>',
@@ -4611,6 +4699,7 @@ function render(){
   else if(S.mode==="escribir") body=viewEscribir();
   else if(S.mode==="practicar") body=viewPracticar();
   else if(S.mode==="aprender") body=viewAprender();
+  else if(S.mode==="amara") body=viewAmara();
   else if(S.mode==="mas") body=viewMas();
   else if(S.mode==="lecturas") body=viewLecturas();
   else if(S.mode==="lectura"){ if(!S.rd){ S.mode="lecturas"; body=viewLecturas(); } else body=viewLectura(); }
@@ -4831,7 +4920,7 @@ function wire(){
   var dg=a.querySelector("#dgo"); if(dg) dg.onclick=function(){ dailyGo(); };
   wireSync(a);
   wireEscritura(a);
-  wireMQ(a); wireDialogo(a); wirePracticar(a);
+  wireMQ(a); wireDialogo(a); wirePracticar(a); wireAmara(a);
   var ig=a.querySelector("#introgo"); if(ig) ig.onclick=function(){ var d0=S.blk.daily; (REC.introSeen=REC.introSeen||{})[S.blk.les]=1; recSave(); blkStart(); if(d0!=null) S.blk.daily=d0; render(); window.scrollTo(0,0); };
   var dg2=a.querySelector("#dgo2"); if(dg2) dg2.onclick=function(){ dailyGo(); };
   var at=a.querySelector("#audtest"); if(at) at.onclick=function(){ speak("Привет! Это русский язык.",0.85); REC.audioOk=1; recSave(); render(); };
